@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\apple\provider;
 
 use Exception;
@@ -117,9 +116,11 @@ class Apple extends AbstractProvider
     protected function getAuthorizationParameters(array $options)
     {
         $options = parent::getAuthorizationParameters($options);
+
         if (strpos($options['scope'], 'name') !== false || strpos($options['scope'], 'email') !== false) {
             $options['response_mode'] = 'form_post';
         }
+
         return $options;
     }
 
@@ -222,10 +223,11 @@ class Apple extends AbstractProvider
             array_merge(
                 ['sub' => $token->getResourceOwnerId()],
                 $response,
+                // The `user` request data only supplies the name. Identity fields come from the verified token.
                 [
-                    'email' => isset($token->getValues()['email'])
-                        ? $token->getValues()['email'] : (isset($response['email']) ? $response['email'] : null),
-                    'isPrivateEmail' => $token instanceof AppleAccessToken ? $token->isPrivateEmail() : null
+                    'email' => $token instanceof AppleAccessToken ? $token->getEmail() : null,
+                    'emailVerified' => $token instanceof AppleAccessToken ? $token->getEmailVerified() : null,
+                    'isPrivateEmail' => $token instanceof AppleAccessToken ? $token->isPrivateEmail() : null,
                 ]
             ),
             $token->getResourceOwnerId()
@@ -290,6 +292,7 @@ class Apple extends AbstractProvider
             'client_secret' => $clientSecret->toString(),
             'token'         => $token
         ];
+
         if ($tokenTypeHint !== null) {
             $params += [
                 'token_type_hint' => $tokenTypeHint
@@ -298,11 +301,13 @@ class Apple extends AbstractProvider
 
         $method  = $this->getAccessTokenMethod();
         $url     = $this->getBaseRevokeTokenUrl($params);
+
         if (property_exists($this, 'optionProvider')) {
             $options = $this->optionProvider->getAccessTokenOptions(self::METHOD_POST, $params);
         } else {
             $options = $this->getAccessTokenOptions($params);
         }
+
         $request = $this->getRequest($method, $url, $options);
 
         return $this->getParsedResponse($request);

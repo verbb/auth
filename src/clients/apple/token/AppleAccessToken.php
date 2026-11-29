@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\apple\token;
 
 use Firebase\JWT\JWT;
@@ -19,6 +18,11 @@ class AppleAccessToken extends AccessToken
      * @var string
      */
     protected $email;
+
+    /**
+     * @var boolean|null
+     */
+    protected $emailVerified;
 
     /**
      * @var boolean
@@ -44,6 +48,7 @@ class AppleAccessToken extends AccessToken
 
             $decoded = null;
             $last = end($keys);
+
             foreach ($keys as $key) {
                 try {
                     try {
@@ -51,7 +56,7 @@ class AppleAccessToken extends AccessToken
                     } catch (\UnexpectedValueException $e) {
                         $decodeMethodReflection = new \ReflectionMethod(JWT::class, 'decode');
                         $decodeMethodParameters = $decodeMethodReflection->getParameters();
-                        
+
                         // Backwards compatibility for firebase/php-jwt >=5.2.0 <=5.5.1 supported by PHP 5.6
                         if (array_key_exists(2, $decodeMethodParameters) && 'allowed_algs' === $decodeMethodParameters[2]->getName()) {
                             $decoded = JWT::decode($options['id_token'], $key, ['RS256']);
@@ -60,6 +65,7 @@ class AppleAccessToken extends AccessToken
                             $decoded = JWT::decode($options['id_token'], $key, $headers);
                         }
                     }
+
                     break;
                 } catch (\Exception $exception) {
                     if ($last === $key) {
@@ -67,14 +73,19 @@ class AppleAccessToken extends AccessToken
                     }
                 }
             }
+
             if (null === $decoded) {
                 throw new \Exception('Got no data within "id_token"!');
             }
+
             $payload = json_decode(json_encode($decoded), true);
 
             $options['resource_owner_id'] = $payload['sub'];
 
-            if (isset($payload['email_verified']) && $payload['email_verified']) {
+            $this->emailVerified = $this->normalizeBoolean($payload['email_verified'] ?? null);
+
+            // Only trust the email when Apple has verified it. Apple sends `email_verified` as a boolean or a string.
+            if ($this->emailVerified === true && isset($payload['email']) && is_string($payload['email'])) {
                 $options['email'] = $payload['email'];
             }
 
@@ -111,10 +122,31 @@ class AppleAccessToken extends AccessToken
     }
 
     /**
+     * @return boolean|null
+     */
+    public function getEmailVerified()
+    {
+        return $this->emailVerified;
+    }
+
+    /**
      * @return boolean
      */
     public function isPrivateEmail()
     {
         return $this->isPrivateEmail;
+    }
+
+    private function normalizeBoolean($value)
+    {
+        if ($value === true || $value === 1 || $value === '1' || $value === 'true') {
+            return true;
+        }
+
+        if ($value === false || $value === 0 || $value === '0' || $value === 'false') {
+            return false;
+        }
+
+        return null;
     }
 }
