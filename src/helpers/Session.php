@@ -2,8 +2,12 @@
 namespace verbb\auth\helpers;
 
 use Craft;
-use craft\helpers\ArrayHelper;
 use craft\helpers\StringHelper;
+use craft\helpers\UrlHelper;
+
+use yii\web\BadRequestHttpException;
+use yii\web\Cookie;
+use yii\web\Response;
 
 class Session
 {
@@ -25,10 +29,17 @@ class Session
         Craft::$app->getSession()->remove("verbb-auth.{$key}");
     }
 
-    public static function storeSession(): void
+    /**
+     * Stores the current `verbb-auth.*` session data in the cache, keyed by the OAuth state, so a callback can
+     * still find it when the session doesn't survive the trip to the provider (a different callback host, or a
+     * cross-site `form_post` callback). The entry is bound to this browser with a secret cookie, so another
+     * browser presenting the same state can't adopt it.
+     *
+     * When the callback lives on a different host, this browser's cookies won't reach it. In that case the entry
+     * is stored unbound and the returned URL sends the browser to the callback host to bind it there first.
+     */
+    public static function storeSession(?string $callbackUri = null, ?string $authorizationUrl = null): ?string
     {
-        // Find all the current session data, and store it with the right key (state) so we can
-        // fetch it when returning from callback and restore back to the session.
         $sessionData = [];
 
         foreach (Craft::$app->getSession() as $k => $value) {
@@ -37,28 +48,80 @@ class Session
             }
         }
 
-        // Store the state to the cache, as it's more reliable (persistant) than session data which will likely
-        // be wiped due to the redirect to a provider and back again.
-        $cacheKey = $sessionData['verbb-auth.state'] ?? null;
-        
-        if ($cacheKey) {
-            Craft::$app->getCache()->set('verbb-auth.' . $cacheKey, $sessionData);
+        $state = $sessionData['verbb-auth.state'] ?? null;
+
+        if (!is_string($state) || $state === '') {
+            return null;
         }
+
+        $transaction = [
+            'data' => $sessionData,
+            'initiatingUserId' => Craft::$app->getUser()->getId(),
+            'authorizationUrl' => $authorizationUrl,
+            'expiresAt' => time() + self::TRANSACTION_DURATION,
+            'browserHash' => null,
+        ];
+
+        $browserCallbackUri = is_string($callbackUri) && $callbackUri !== '' ? self::_browserCallbackUri($callbackUri) : null;
+
+        if ($browserCallbackUri && is_string($authorizationUrl) && $authorizationUrl !== '' && !self::_hasSameOrigin($browserCallbackUri)) {
+            self::_storeTransaction($state, $transaction);
+
+            return UrlHelper::urlWithParams($browserCallbackUri, [
+                self::PREPARE_PARAM => $state,
+            ]);
+        }
+
+        $browserSecret = self::_bindTransaction($transaction);
+        self::_storeTransaction($state, $transaction);
+        self::_issueCookie($state, $browserSecret, $transaction['expiresAt']);
+
+        return null;
     }
 
+    /**
+     * Restores the session data stored by `storeSession()`, but only for the browser and Craft user that started
+     * the flow. The entry is single use. Anything else is ignored, so the callback falls back to the live session
+     * and its state check.
+     *
+     * Also handles the cross-host prepare request, which binds the entry to this browser and ends the request with
+     * a redirect to the provider.
+     */
     public static function restoreSession(?string $stateKey): void
     {
-        if (!$stateKey) {
+        $prepareKey = Craft::$app->getRequest()->getQueryParam(self::PREPARE_PARAM);
+
+        if (is_string($prepareKey) && $prepareKey !== '') {
+            Craft::$app->end(0, self::_prepareTransaction($prepareKey));
+        }
+
+        if (!is_string($stateKey) || $stateKey === '') {
             return;
         }
 
-        $cacheKey = 'verbb-auth.' . $stateKey;
+        $transaction = self::_getTransaction($stateKey);
 
-        if ($cachedData = Craft::$app->getCache()->get($cacheKey)) {
-            if (is_array($cachedData)) {
-                foreach ($cachedData as $key => $value) {
-                    Craft::$app->getSession()->set($key, $value);
-                }
+        if (!$transaction || !is_string($transaction['browserHash'] ?? null) || $transaction['browserHash'] === '') {
+            return;
+        }
+
+        $browserSecret = Craft::$app->getRequest()->getCookies()->getValue(self::_cookieName($stateKey));
+
+        if (!is_string($browserSecret) || $browserSecret === '' || !hash_equals($transaction['browserHash'], hash('sha256', $browserSecret))) {
+            return;
+        }
+
+        if (!self::_isInitiatingUser($transaction)) {
+            return;
+        }
+
+        // Consume the entry before restoring, so the same callback can't be restored twice.
+        Craft::$app->getCache()->delete(self::_cacheKey($stateKey));
+        self::_clearCookie($stateKey);
+
+        foreach ($transaction['data'] ?? [] as $key => $value) {
+            if (is_string($key) && str_starts_with($key, 'verbb-auth.')) {
+                Craft::$app->getSession()->set($key, $value);
             }
         }
     }
@@ -150,4 +213,143 @@ class Session
     {
         Craft::$app->getSession()->setFlash("cp-notification-$type", [$message, $settings]);
     }
+
+
+    private static function _prepareTransaction(string $stateKey): Response
+    {
+        $transaction = self::_getTransaction($stateKey);
+
+        if (!$transaction || ($transaction['browserHash'] ?? null) !== null || !self::_isInitiatingUser($transaction)) {
+            throw new BadRequestHttpException('The OAuth request is invalid or has expired.');
+        }
+
+        $authorizationUrl = $transaction['authorizationUrl'] ?? null;
+
+        if (!is_string($authorizationUrl) || $authorizationUrl === '') {
+            throw new BadRequestHttpException('Unable to find the OAuth authorization URL.');
+        }
+
+        $browserSecret = self::_bindTransaction($transaction);
+        self::_storeTransaction($stateKey, $transaction);
+        self::_issueCookie($stateKey, $browserSecret, $transaction['expiresAt']);
+
+        return Craft::$app->getResponse()->redirect($authorizationUrl);
+    }
+
+    private static function _bindTransaction(array &$transaction): string
+    {
+        $browserSecret = Craft::$app->getSecurity()->generateRandomString(64);
+        $transaction['browserHash'] = hash('sha256', $browserSecret);
+
+        return $browserSecret;
+    }
+
+    private static function _storeTransaction(string $stateKey, array $transaction): void
+    {
+        $duration = max(1, $transaction['expiresAt'] - time());
+
+        Craft::$app->getCache()->set(self::_cacheKey($stateKey), $transaction, $duration);
+    }
+
+    private static function _getTransaction(string $stateKey): ?array
+    {
+        $transaction = Craft::$app->getCache()->get(self::_cacheKey($stateKey));
+
+        if (!is_array($transaction)) {
+            return null;
+        }
+
+        if (($transaction['expiresAt'] ?? 0) < time()) {
+            Craft::$app->getCache()->delete(self::_cacheKey($stateKey));
+
+            return null;
+        }
+
+        return $transaction;
+    }
+
+    private static function _isInitiatingUser(array $transaction): bool
+    {
+        $initiatingUserId = $transaction['initiatingUserId'] ?? null;
+        $currentUserId = Craft::$app->getUser()->getId();
+
+        // A flow started by one Craft user can't be finished while a different user is logged in.
+        return $initiatingUserId === null || $currentUserId === null || (string)$initiatingUserId === (string)$currentUserId;
+    }
+
+    private static function _hasSameOrigin(string $url): bool
+    {
+        $callback = parse_url($url);
+        $current = parse_url(Craft::$app->getRequest()->getHostInfo());
+
+        if (!is_array($callback) || !is_array($current)) {
+            return false;
+        }
+
+        return strtolower($callback['scheme'] ?? '') === strtolower($current['scheme'] ?? '') &&
+            strtolower($callback['host'] ?? '') === strtolower($current['host'] ?? '') &&
+            ($callback['port'] ?? null) === ($current['port'] ?? null);
+    }
+
+    private static function _browserCallbackUri(string $callbackUri): string
+    {
+        // Development proxies (`https://proxy.verbb.io?return=...`) forward to the real callback, which is where
+        // the browser's cookie needs to be set.
+        $query = parse_url($callbackUri, PHP_URL_QUERY);
+
+        if (is_string($query)) {
+            parse_str($query, $params);
+            $returnUrl = $params['return'] ?? null;
+
+            if (is_string($returnUrl) && preg_match('/^https?:\/\//i', $returnUrl)) {
+                return $returnUrl;
+            }
+        }
+
+        return $callbackUri;
+    }
+
+    private static function _issueCookie(string $stateKey, string $browserSecret, int $expiresAt): void
+    {
+        $request = Craft::$app->getRequest();
+        $cookieConfig = Craft::cookieConfig([], $request);
+        $secure = $request->getIsSecureConnection() || ($cookieConfig['secure'] ?? false);
+
+        // `SameSite=None` lets cross-site `form_post` callbacks (Apple) carry the cookie. Browsers only accept it on
+        // secure cookies, so plain HTTP falls back to `Lax`.
+        $cookie = new Cookie(array_merge($cookieConfig, [
+            'name' => self::_cookieName($stateKey),
+            'value' => $browserSecret,
+            'expire' => $expiresAt,
+            'httpOnly' => true,
+            'secure' => $secure,
+            'sameSite' => $secure ? Cookie::SAME_SITE_NONE : Cookie::SAME_SITE_LAX,
+        ]));
+
+        Craft::$app->getResponse()->getCookies()->add($cookie);
+    }
+
+    private static function _clearCookie(string $stateKey): void
+    {
+        Craft::$app->getResponse()->getCookies()->remove(new Cookie(Craft::cookieConfig([
+            'name' => self::_cookieName($stateKey),
+        ], Craft::$app->getRequest())));
+    }
+
+    private static function _cookieName(string $stateKey): string
+    {
+        return 'verbb_auth_oauth_' . substr(hash('sha256', $stateKey), 0, 32);
+    }
+
+    private static function _cacheKey(string $stateKey): string
+    {
+        return 'verbb-auth.oauth-session.' . hash('sha256', $stateKey);
+    }
+
+
+    // Constants
+    // =========================================================================
+
+    public const TRANSACTION_DURATION = 900;
+    public const PREPARE_PARAM = 'verbbAuthPrepare';
 }

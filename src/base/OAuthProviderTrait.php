@@ -18,6 +18,7 @@ use League\OAuth2\Client\Provider\AbstractProvider as OAuth2Provider;
 use League\OAuth2\Client\Token\AccessToken as OAuth2Token;
 
 use GuzzleHttp\Client;
+
 use function GuzzleHttp\default_user_agent;
 
 trait OAuthProviderTrait
@@ -35,7 +36,7 @@ trait OAuthProviderTrait
 
     // Abstract Methods
     // =========================================================================
-    
+
     abstract public static function getOAuthProviderClass(): string;
 
 
@@ -182,8 +183,8 @@ trait OAuthProviderTrait
             $sessionState = Session::get('state');
 
             if ($grant === 'authorization_code') {
-                // Run CSRF checks
-                if ($state !== $sessionState) {
+                // Run CSRF checks. Both values must be present, so a missing state can't match a missing session state.
+                if (!is_string($state) || $state === '' || !is_string($sessionState) || $sessionState === '' || !hash_equals($sessionState, $state)) {
                     Auth::error('Invalid callback state. State is mismatched: {state} - {sessionState}.', ['state' => $state, 'sessionState' => $sessionState]);
 
                     throw new Exception('Invalid callback state. State is mismatched.');
@@ -192,7 +193,7 @@ trait OAuthProviderTrait
                 $accessToken = $oauthProvider->getAccessToken($grant, $this->getAccessTokenOptions([
                     'code' => $code,
                 ]));
-            } else if ($grant === 'client_credentials') {
+            } elseif ($grant === 'client_credentials') {
                 $accessToken = $oauthProvider->getAccessToken($grant, $this->getAccessTokenOptions([
                     'scope' => $this->scopes,
                 ]));
@@ -209,7 +210,7 @@ trait OAuthProviderTrait
 
     public function getToken(): ?Token
     {
-        return null; 
+        return null;
     }
 
     public function getGrant(): string

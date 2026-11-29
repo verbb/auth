@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- OAuth callbacks must now be completed in the same browser that started them, within 15 minutes.
+
+### Fixed
+- Fixed a high-severity OAuth callback integrity vulnerability.
+
 ## 1.0.45 - 2026-11-24
 
 ### Fixed
