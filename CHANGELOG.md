@@ -6,7 +6,8 @@
 - Added `UserProfile::getEmailVerified()`, which reports whether the provider has verified the email address, where the provider says so.
 
 ### Changed
-- OAuth callbacks must now be completed in the same browser that started them, within 15 minutes. Proxies or caches that only pass known cookies through to Craft also need to pass `verbb_auth_oauth_*` cookies on OAuth callbacks.
+- OAuth connections and social sign-ins must now be finished in the same browser that started them, within 15 minutes.
+- If a proxy, CDN or cache in front of Craft only passes certain cookies through to PHP, also allow cookies whose names start with `verbb_auth_oauth_`, and don't strip `Set-Cookie` from responses, for each plugin's OAuth callback URL (such as `/social-login/auth/callback`) and for `/actions/` requests. Without this, Sign in with Apple, and connections whose callback URL is on a different domain from where they started, fail with "Invalid callback state" in the log.
 
 ### Fixed
 - Fixed a high-severity external identity verification vulnerability.
