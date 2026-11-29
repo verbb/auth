@@ -40,19 +40,16 @@ class OAuth extends Component
 
         $this->trigger(self::EVENT_BEFORE_AUTHORIZATION_REDIRECT, $event);
 
+        // Store any state data to be applied back to session after returning from callback
+        Session::storeSession();
+
         // Check if this we need to authorize with an `authorization_code` grant
-        $isAuthorizationCode = $provider->getGrant() === 'authorization_code';
-
-        // Store any state data to be applied back to session after returning from callback. When the callback is on
-        // another host, this returns a URL that binds the stored data to the browser there before going to the provider.
-        $prepareUrl = Session::storeSession($isAuthorizationCode ? $provider->getRedirectUri() : null, $event->authUrl);
-
-        if (!$isAuthorizationCode) {
+        if ($provider->getGrant() !== 'authorization_code') {
             // Return straight to the callback to trigger the access token fetching
             return Craft::$app->getResponse()->redirect($provider->getRedirectUri());
         }
 
-        return Craft::$app->getResponse()->redirect($prepareUrl ?? $event->authUrl);
+        return Craft::$app->getResponse()->redirect($event->authUrl);
     }
 
     public function callback(string $ownerHandle, OAuthProviderInterface $provider): Token

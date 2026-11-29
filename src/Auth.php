@@ -2,12 +2,9 @@
 namespace verbb\auth;
 
 use verbb\auth\base\PluginTrait;
-use verbb\auth\helpers\Session;
 
 use Craft;
 use craft\db\MigrationManager;
-
-use yii\base\Application;
 
 use verbb\base\base\Module;
 
@@ -58,11 +55,6 @@ class Auth extends Module
             'migrationNamespace' => 'verbb\\auth\\migrations',
             'migrationPath' => __DIR__ . DIRECTORY_SEPARATOR . 'migrations',
         ]);
-
-        // Handle the cross-host OAuth prepare step here, so it doesn't rely on each consumer's callback action
-        Craft::$app->on(Application::EVENT_BEFORE_REQUEST, function() {
-            Session::prepareCallback();
-        });
     }
 
 }
