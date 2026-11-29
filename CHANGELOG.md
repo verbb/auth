@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Added `UserProfile::getEmailVerified()`, which reports whether the provider has verified the email address, where the provider says so.
+
 ### Changed
 - OAuth callbacks must now be completed in the same browser that started them, within 15 minutes.
 

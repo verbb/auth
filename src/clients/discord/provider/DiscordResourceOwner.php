@@ -10,7 +10,6 @@
  * @link https://packagist.org/packages/wohali/oauth2-discord-new Packagist
  * @link https://github.com/wohali/oauth2-discord-new GitHub
  */
-
 namespace verbb\auth\clients\discord\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
@@ -85,6 +84,16 @@ class DiscordResourceOwner implements ResourceOwnerInterface
     public function getVerified()
     {
         return $this->getValueByKey($this->response, 'verified', false);
+    }
+
+    /**
+     * Discord's `verified` flag covers the account's email address.
+     *
+     * @return bool
+     */
+    public function getEmailVerified()
+    {
+        return $this->getVerified();
     }
 
     /**

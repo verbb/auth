@@ -18,7 +18,7 @@ class UserProfile
 
     public function __construct(OAuth1Profile|OAuth2Profile $resource)
     {
-        // Serialize a OAuth2 Resource to an array. Take all the public methods and use those, 
+        // Serialize a OAuth2 Resource to an array. Take all the public methods and use those,
         // falling back on the raw data/response captured. This is because some methods modify the
         // data, or do other tasks (such as fetching remote images), so they take precedence.
         if ($resource instanceof OAuth2Profile) {
@@ -60,6 +60,25 @@ class UserProfile
 
         // Override normal model behaviour to look everything up in the array.
         return ArrayHelper::getValue($this->data, $name) ?? ArrayHelper::getValue($response, $name);
+    }
+
+    /**
+     * Whether the provider says the email address is verified. `null` means the provider doesn't say, so callers
+     * matching accounts by email should only trust `true`.
+     */
+    public function getEmailVerified(): ?bool
+    {
+        $value = $this->data['emailVerified'] ?? ArrayHelper::getValue($this->data['response'] ?? [], 'email_verified');
+
+        if ($value === true || $value === 1 || $value === '1' || $value === 'true') {
+            return true;
+        }
+
+        if ($value === false || $value === 0 || $value === '0' || $value === 'false') {
+            return false;
+        }
+
+        return null;
     }
 
     public function __isset($name)

@@ -1,4 +1,5 @@
-<?php namespace verbb\auth\clients\apple\provider;
+<?php
+namespace verbb\auth\clients\apple\provider;
 
 use League\OAuth2\Client\Tool\ArrayAccessorTrait;
 
@@ -49,9 +50,11 @@ class AppleResourceOwner extends GenericResourceOwner
     public function getFirstName()
     {
         $name = $this->getAttribute('name');
+
         if (isset($name)) {
             return $name['firstName'];
         }
+
         return null;
     }
 
@@ -73,9 +76,11 @@ class AppleResourceOwner extends GenericResourceOwner
     public function getLastName()
     {
         $name = $this->getAttribute('name');
+
         if (isset($name)) {
             return $name['lastName'];
         }
+
         return null;
     }
 
@@ -87,6 +92,16 @@ class AppleResourceOwner extends GenericResourceOwner
     public function getEmail()
     {
         return $this->getAttribute('email');
+    }
+
+    /**
+     * Whether Apple verified the email, taken from the signed identity token.
+     *
+     * @return bool|null
+     */
+    public function getEmailVerified()
+    {
+        return $this->getAttribute('emailVerified');
     }
 
     /**
