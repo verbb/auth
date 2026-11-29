@@ -6,7 +6,7 @@
 - Added `UserProfile::getEmailVerified()`, which reports whether the provider has verified the email address, where the provider says so.
 
 ### Changed
-- OAuth callbacks must now be completed in the same browser that started them, within 15 minutes.
+- OAuth callbacks must now be completed in the same browser that started them, within 15 minutes. Proxies or caches that only pass known cookies through to Craft also need to pass `verbb_auth_oauth_*` cookies on OAuth callbacks.
 
 ### Fixed
 - Fixed a high-severity external identity verification vulnerability.

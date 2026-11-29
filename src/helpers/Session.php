@@ -5,9 +5,7 @@ use Craft;
 use craft\helpers\StringHelper;
 use craft\helpers\UrlHelper;
 
-use yii\web\BadRequestHttpException;
 use yii\web\Cookie;
-use yii\web\Response;
 
 class Session
 {
@@ -63,6 +61,7 @@ class Session
         ];
 
         $browserCallbackUri = is_string($callbackUri) && $callbackUri !== '' ? self::_browserCallbackUri($callbackUri) : null;
+        $transaction['browserCallbackUri'] = $browserCallbackUri;
 
         if ($browserCallbackUri && is_string($authorizationUrl) && $authorizationUrl !== '' && !self::_hasSameOrigin($browserCallbackUri)) {
             self::_storeTransaction($state, $transaction);
@@ -74,7 +73,7 @@ class Session
 
         $browserSecret = self::_bindTransaction($transaction);
         self::_storeTransaction($state, $transaction);
-        self::_issueCookie($state, $browserSecret, $transaction['expiresAt']);
+        self::_issueCookie($state, $browserSecret, $transaction);
 
         return null;
     }
@@ -89,11 +88,8 @@ class Session
      */
     public static function restoreSession(?string $stateKey): void
     {
-        $prepareKey = Craft::$app->getRequest()->getQueryParam(self::PREPARE_PARAM);
-
-        if (is_string($prepareKey) && $prepareKey !== '') {
-            Craft::$app->end(0, self::_prepareTransaction($prepareKey));
-        }
+        // Auth normally handles this before the request reaches a controller. This covers anything that skipped it.
+        self::prepareCallback();
 
         if (!is_string($stateKey) || $stateKey === '') {
             return;
@@ -124,6 +120,47 @@ class Session
                 Craft::$app->getSession()->set($key, $value);
             }
         }
+    }
+
+    /**
+     * Handles the cross-host prepare request sent by `storeSession()`. When the request carries a valid, unprepared
+     * entry, it's bound to this browser and the request ends with a redirect to the provider. Anything else is
+     * ignored, so the request carries on as normal.
+     *
+     * Auth calls this on every web request, so callbacks in consumer releases that never call `restoreSession()`
+     * still get the prepare step.
+     */
+    public static function prepareCallback(): void
+    {
+        $request = Craft::$app->getRequest();
+
+        if ($request->getIsConsoleRequest()) {
+            return;
+        }
+
+        $stateKey = $request->getQueryParam(self::PREPARE_PARAM);
+
+        if (!is_string($stateKey) || $stateKey === '') {
+            return;
+        }
+
+        $transaction = self::_getTransaction($stateKey);
+
+        if (!$transaction || ($transaction['browserHash'] ?? null) !== null || !self::_isInitiatingUser($transaction)) {
+            return;
+        }
+
+        $authorizationUrl = $transaction['authorizationUrl'] ?? null;
+
+        if (!is_string($authorizationUrl) || $authorizationUrl === '') {
+            return;
+        }
+
+        $browserSecret = self::_bindTransaction($transaction);
+        self::_storeTransaction($stateKey, $transaction);
+        self::_issueCookie($stateKey, $browserSecret, $transaction);
+
+        Craft::$app->end(0, Craft::$app->getResponse()->redirect($authorizationUrl));
     }
 
     public static function setFlash(string $namespace, string $key, mixed $value, bool $removeAfterAccess = true): void
@@ -215,27 +252,6 @@ class Session
     }
 
 
-    private static function _prepareTransaction(string $stateKey): Response
-    {
-        $transaction = self::_getTransaction($stateKey);
-
-        if (!$transaction || ($transaction['browserHash'] ?? null) !== null || !self::_isInitiatingUser($transaction)) {
-            throw new BadRequestHttpException('The OAuth request is invalid or has expired.');
-        }
-
-        $authorizationUrl = $transaction['authorizationUrl'] ?? null;
-
-        if (!is_string($authorizationUrl) || $authorizationUrl === '') {
-            throw new BadRequestHttpException('Unable to find the OAuth authorization URL.');
-        }
-
-        $browserSecret = self::_bindTransaction($transaction);
-        self::_storeTransaction($stateKey, $transaction);
-        self::_issueCookie($stateKey, $browserSecret, $transaction['expiresAt']);
-
-        return Craft::$app->getResponse()->redirect($authorizationUrl);
-    }
-
     private static function _bindTransaction(array &$transaction): string
     {
         $browserSecret = Craft::$app->getSecurity()->generateRandomString(64);
@@ -286,9 +302,15 @@ class Session
             return false;
         }
 
-        return strtolower($callback['scheme'] ?? '') === strtolower($current['scheme'] ?? '') &&
-            strtolower($callback['host'] ?? '') === strtolower($current['host'] ?? '') &&
-            ($callback['port'] ?? null) === ($current['port'] ?? null);
+        // Cookies aren't tied to a scheme, so only the host and port matter. Comparing the scheme too would send
+        // single-host sites behind a proxy (where Craft sees `http`) through the cross-host step.
+        return strtolower($callback['host'] ?? '') === strtolower($current['host'] ?? '') &&
+            self::_normalizePort($callback['port'] ?? null) === self::_normalizePort($current['port'] ?? null);
+    }
+
+    private static function _normalizePort(?int $port): ?int
+    {
+        return in_array($port, [80, 443], true) ? null : $port;
     }
 
     private static function _browserCallbackUri(string $callbackUri): string
@@ -309,18 +331,21 @@ class Session
         return $callbackUri;
     }
 
-    private static function _issueCookie(string $stateKey, string $browserSecret, int $expiresAt): void
+    private static function _issueCookie(string $stateKey, string $browserSecret, array $transaction): void
     {
         $request = Craft::$app->getRequest();
         $cookieConfig = Craft::cookieConfig([], $request);
-        $secure = $request->getIsSecureConnection() || ($cookieConfig['secure'] ?? false);
+        $callbackUri = $transaction['browserCallbackUri'] ?? null;
+
+        // Behind a proxy Craft may not detect HTTPS. An `https://` callback means the browser is on HTTPS anyway.
+        $secure = $request->getIsSecureConnection() || ($cookieConfig['secure'] ?? false) || (is_string($callbackUri) && str_starts_with(strtolower($callbackUri), 'https://'));
 
         // `SameSite=None` lets cross-site `form_post` callbacks (Apple) carry the cookie. Browsers only accept it on
         // secure cookies, so plain HTTP falls back to `Lax`.
         $cookie = new Cookie(array_merge($cookieConfig, [
             'name' => self::_cookieName($stateKey),
             'value' => $browserSecret,
-            'expire' => $expiresAt,
+            'expire' => $transaction['expiresAt'],
             'httpOnly' => true,
             'secure' => $secure,
             'sameSite' => $secure ? Cookie::SAME_SITE_NONE : Cookie::SAME_SITE_LAX,
