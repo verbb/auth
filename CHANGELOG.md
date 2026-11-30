@@ -6,7 +6,7 @@
 - Added `UserProfile::getEmailVerified()`, which reports whether the provider has verified the email address, where the provider says so.
 
 ### Fixed
-- Fixed a high-severity external identity verification vulnerability.
+- Fixed a high-severity external identity verification vulnerability. ([GHSA-h53r-cx6j-9m93](https://github.com/verbb/auth/security/advisories/GHSA-h53r-cx6j-9m93))
 - Fixed OAuth callbacks not rejecting an empty `state` value.
 
 ## 1.0.45 - 2026-11-24
