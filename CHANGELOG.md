@@ -89,7 +89,7 @@
 ## 2.0.48 - 2026-09-29
 
 ### Fixed
-- Fixed a high-severity external identity verification vulnerability.
+- Fixed a high-severity external identity verification vulnerability. ([GHSA-h53r-cx6j-9m93](https://github.com/verbb/auth/security/advisories/GHSA-h53r-cx6j-9m93))
 - Fixed a high-severity OAuth callback integrity vulnerability.
 - Fixed OAuth callbacks retaining authority after the initiating Craft user loses access.
 - Fixed OAuth callbacks accepting unsigned external return URLs.
