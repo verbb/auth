@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.46 - 2026-11-30
 
 ### Added
 - Added `UserProfile::getEmailVerified()`, which reports whether the provider has verified the email address, where the provider says so.
