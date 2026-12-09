@@ -35,5 +35,8 @@
     },
     "scripts": {
         "lint": "find src tests -type f -name '*.php' -print0 | xargs -0 -n 1 php -l"
+    },
+    "config": {
+        "sort-packages": true
     }
 }
