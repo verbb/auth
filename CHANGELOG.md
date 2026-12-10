@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed the Instagram provider using the retired Instagram Basic Display API. It now uses Instagram API with Instagram Login, which needs an Instagram professional account and an app set up for Instagram Login.
+
 ## 2.0.62 - 2026-11-24
 
 ### Fixed

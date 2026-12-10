@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\instagram\provider;
 
 use verbb\auth\clients\instagram\grant\IgExchangeToken;
@@ -23,9 +22,12 @@ class Instagram extends AbstractProvider
     /**
      * Default scopes
      *
+     * Meta retired the Instagram Basic Display API (and its `user_profile` scope) in December 2024. Instagram API
+     * with Instagram Login replaces it, and only works with professional (business or creator) accounts.
+     *
      * @var array
      */
-    public array $defaultScopes = ['user_profile'];
+    public array $defaultScopes = ['instagram_business_basic'];
 
     /**
      * Default host
@@ -86,7 +88,8 @@ class Instagram extends AbstractProvider
      */
     public function getBaseAuthorizationUrl(): string
     {
-        return $this->host.'/oauth/authorize';
+        // Instagram Login authorizes on www.instagram.com, while the token exchange stays on the API host.
+        return 'https://www.instagram.com/oauth/authorize';
     }
 
     /**
@@ -282,7 +285,36 @@ class Instagram extends AbstractProvider
      */
     protected function createResourceOwner(array $response, AccessToken $token): InstagramResourceOwner
     {
-        return new InstagramResourceOwner($response);
+        return new InstagramResourceOwner($this->unwrapDataResponse($response));
+    }
+
+    /**
+     * Prepare the token response, which Instagram Login may wrap in a `data` array.
+     *
+     * @param array $result
+     *
+     * @return array
+     */
+    protected function prepareAccessTokenResponse(array $result): array
+    {
+        return parent::prepareAccessTokenResponse($this->unwrapDataResponse($result));
+    }
+
+    /**
+     * Instagram Login documents its code exchange and `/me` responses inside a single-item `data` array, while
+     * other responses (and some live ones) are flat. Accept both shapes.
+     *
+     * @param array $response
+     *
+     * @return array
+     */
+    private function unwrapDataResponse(array $response): array
+    {
+        if (isset($response['data'][0]) && is_array($response['data'][0]) && count($response) === 1) {
+            return $response['data'][0];
+        }
+
+        return $response;
     }
 
     /**

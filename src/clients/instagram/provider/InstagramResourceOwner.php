@@ -1,4 +1,5 @@
-<?php namespace verbb\auth\clients\instagram\provider;
+<?php
+namespace verbb\auth\clients\instagram\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
 
@@ -28,7 +29,7 @@ class InstagramResourceOwner implements ResourceOwnerInterface
      */
     public function getId(): ?string
     {
-        return $this->response['id'] ?: null;
+        return ($this->response['id'] ?? null) ?: null;
     }
 
     /**
@@ -38,7 +39,7 @@ class InstagramResourceOwner implements ResourceOwnerInterface
      */
     public function getNickname(): ?string
     {
-        return $this->response['username'] ?: null;
+        return ($this->response['username'] ?? null) ?: null;
     }
 
     /**
