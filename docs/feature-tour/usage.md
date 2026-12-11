@@ -127,6 +127,11 @@ public function actionCallback(): Response
 {
     $oauth = Auth::getInstance()->getOAuth();
 
+    // When Craft's cookies are `Strict`, reload the provider's cross-site redirect so the session cookie is sent.
+    if ($response = $oauth->reloadCrossSiteCallback()) {
+        return $response;
+    }
+
     // For callback URLs on another host, establish browser continuity before leaving for the provider.
     if ($response = $oauth->prepareCallback('my-plugin-handle')) {
         return $response;
@@ -160,6 +165,8 @@ public function actionCallback(): Response
 Here, we grab our provider, claim the OAuth transaction, then call `callback()` to use the authentication code returned from the provider to fetch an access token. Pass the same stable reference to `connect()` and `callback()` so the transaction cannot be used for a different configured target. We then call `upsertToken()` to save this to the database, while also adding a `reference` for our uses. `upsertToken()` will either create a new token, or find an existing token with the same `ownerHandle`, `providerType`, `tokenType` and `reference`. We could call `saveToken()` but that would likely cause duplicates every time we run this callback.
 
 OAuth transactions expire after 15 minutes, can be claimed once, and are bound to the browser that started them. Auth stores the callback context in the server cache so the flow does not depend on the PHP session surviving an off-site redirect. When the callback uses another host, `prepareCallback()` performs one first-party redirect through that host to establish the transaction cookie before continuing to the provider. Proxy callback URLs with a `return` parameter establish continuity on the returned-to host while keeping the proxy URL registered with the provider. This also supports Apple’s cross-site POST callback and keeps concurrent browser tabs isolated from one another.
+
+If a site sets `sameSiteCookieValue` to `Strict`, browsers don’t send Craft’s session cookie with the provider’s redirect back to your callback, so the callback can’t see the signed-in user and the control panel shows the login screen afterwards. Call `reloadCrossSiteCallback()` first in callbacks that need the user’s session. On those sites it returns a small page that reloads the callback from your own site, so the browser includes the session cookie. Otherwise it returns `null` and the callback continues as normal.
 
 If your callback needs values such as a provider handle, pass only those explicit values as the fourth `connect()` argument. `claimCallback()` restores them through Auth’s session helper for compatibility:
 

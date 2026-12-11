@@ -34,7 +34,7 @@ class OAuth extends Component
     {
         // Get the OAuth Authorization URL, depending on OAuth version
         $authUrl = $provider->getAuthorizationUrl();
-        
+
         // Allow plugins to modify the Authorization URL
         $event = new AuthorizationUrlEvent([
             'provider' => $provider,
@@ -45,6 +45,15 @@ class OAuth extends Component
         $this->trigger(self::EVENT_BEFORE_AUTHORIZATION_REDIRECT, $event);
 
         return Auth::getInstance()->getOAuthTransactions()->begin($ownerHandle, $provider, $reference, $context, $event->authUrl);
+    }
+
+    /**
+     * Call this first in a callback action that needs the user's Craft session. It returns a response when a site uses
+     * `SameSite=Strict` cookies and the browser withheld them from the provider's redirect, and `null` otherwise.
+     */
+    public function reloadCrossSiteCallback(): ?Response
+    {
+        return Auth::getInstance()->getOAuthTransactions()->reloadCrossSiteCallback();
     }
 
     public function prepareCallback(?string $ownerHandle = null): ?Response
@@ -84,7 +93,7 @@ class OAuth extends Component
         ]);
 
         $this->trigger(self::EVENT_BEFORE_FETCH_ACCESS_TOKEN, $event);
-        
+
         // Get the OAuth Access Token, depending on OAuth version
         $accessToken = $provider->getAccessToken();
 

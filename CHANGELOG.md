@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Added `OAuth::reloadCrossSiteCallback()`, so OAuth callbacks keep the signed-in user’s session on sites that set `sameSiteCookieValue` to `Strict`. ([verbb/xero#14](https://github.com/verbb/xero/issues/14))
+
 ### Fixed
 - Fixed the Instagram provider using the retired Instagram Basic Display API. It now uses Instagram API with Instagram Login, which needs an Instagram professional account and an app set up for Instagram Login.
 

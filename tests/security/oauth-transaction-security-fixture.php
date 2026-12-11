@@ -102,6 +102,8 @@ namespace {
         public array $fixtureQueryParams = [];
         public array $fixtureBodyParams = [];
         public string $fixtureHostInfo = 'https://site.test';
+        public string $fixtureMethod = 'GET';
+        public string $fixtureUrl = '/callback';
         public CookieCollection $fixtureCookies;
 
         public function __construct()
@@ -128,6 +130,16 @@ namespace {
         public function getBaseUrl(): string
         {
             return '';
+        }
+
+        public function getMethod(): string
+        {
+            return $this->fixtureMethod;
+        }
+
+        public function getUrl(): string
+        {
+            return $this->fixtureUrl;
         }
 
         public function getIsSecureConnection(): bool
@@ -196,12 +208,14 @@ namespace {
 
     class FixtureConfig
     {
+        public static string $sameSiteCookieValue = Cookie::SAME_SITE_LAX;
+
         public function getGeneral(): object
         {
             return (object)[
                 'useSecureCookies' => true,
                 'defaultCookieDomain' => '',
-                'sameSiteCookieValue' => Cookie::SAME_SITE_LAX,
+                'sameSiteCookieValue' => self::$sameSiteCookieValue,
                 'pathParam' => 'p',
             ];
         }
@@ -255,9 +269,18 @@ namespace {
     {
     }
 
+    class FixtureI18n
+    {
+        public function translate(string $category, string $message, array $params, string $language): string
+        {
+            return $message;
+        }
+    }
+
     class FixtureApp
     {
         public string $charset = 'UTF-8';
+        public string $language = 'en-US';
         public FixtureCache $cache;
         public FixtureRequest $request;
         public Response $response;
@@ -320,6 +343,11 @@ namespace {
         public function getUsers(): FixtureUsers
         {
             return $this->users;
+        }
+
+        public function getI18n(): FixtureI18n
+        {
+            return new FixtureI18n();
         }
 
         public function end(int $status = 0, ?Response $response = null): never
@@ -752,4 +780,38 @@ namespace {
     $app->request->fixtureQueryParams = ['state' => 'legacy-state'];
     $transactions->claim('legacy-owner');
     check('Legacy interface providers derive state and restore explicit session context', Session::get('legacyHandle') === 'legacy-provider');
+    // Strict session cookies are withheld from the provider's cross-site redirect, so the callback reloads itself once.
+    resetResponse($app);
+    $app->session = new FixtureSession();
+    $app->request->fixtureQueryParams = ['code' => 'provider-code', 'state' => 'reload-state'];
+    $app->request->fixtureUrl = '/callback?code=provider-code&state=reload-state';
+    $app->request->getHeaders()->set('Sec-Fetch-Site', 'cross-site');
+    check('Lax session cookies do not reload a cross-site callback', $transactions->reloadCrossSiteCallback() === null);
+
+    FixtureConfig::$sameSiteCookieValue = Cookie::SAME_SITE_STRICT;
+    $response = $transactions->reloadCrossSiteCallback();
+    $reloadContent = (string)($response?->content ?? '');
+    check('Strict session cookies reload a cross-site callback with its original parameters', str_contains($reloadContent, '<meta http-equiv="refresh" content="0;url=/callback?code=provider-code&amp;state=reload-state&amp;verbbAuthSameSite=1">'));
+    check('The reload page leaves the session and cookies untouched', count($response->getCookies()) === 0 && $app->session->count() === 0);
+    check('The reload page is not cached', $response->getHeaders()->get('cache-control') === 'no-store');
+
+    resetResponse($app);
+    $app->request->fixtureUrl = '/callback?state="><script>alert(1)</script>';
+    $reloadContent = (string)($transactions->reloadCrossSiteCallback()?->content ?? '');
+    check('The reload page encodes the callback URL', $reloadContent !== '' && !str_contains($reloadContent, '<script>'));
+
+    resetResponse($app);
+    $app->request->fixtureUrl = '/callback?code=provider-code&state=reload-state&verbbAuthSameSite=1';
+    $app->request->fixtureQueryParams[OAuthTransactions::SAME_SITE_PARAM] = '1';
+    check('A reloaded callback is not reloaded again', $transactions->reloadCrossSiteCallback() === null);
+    unset($app->request->fixtureQueryParams[OAuthTransactions::SAME_SITE_PARAM]);
+
+    $app->request->getHeaders()->set('Sec-Fetch-Site', 'same-origin');
+    check('Same-origin callbacks are not reloaded', $transactions->reloadCrossSiteCallback() === null);
+    $app->request->getHeaders()->remove('Sec-Fetch-Site');
+    check('Callbacks without fetch metadata are not reloaded', $transactions->reloadCrossSiteCallback() === null);
+
+    $app->request->getHeaders()->set('Sec-Fetch-Site', 'cross-site');
+    $app->request->fixtureMethod = 'POST';
+    check('POST callbacks are not reloaded', $transactions->reloadCrossSiteCallback() === null);
 }

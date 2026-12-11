@@ -8,6 +8,7 @@ use verbb\auth\helpers\Session;
 use Craft;
 use craft\base\Component;
 use craft\elements\User;
+use craft\helpers\Html;
 use craft\helpers\UrlHelper;
 
 use yii\web\BadRequestHttpException;
@@ -23,6 +24,7 @@ class OAuthTransactions extends Component
     public const DURATION = 900;
     public const PREPARE_PARAM = 'verbbAuthPrepare';
     public const CALLBACK_PARAM = 'verbbAuthCallback';
+    public const SAME_SITE_PARAM = 'verbbAuthSameSite';
 
 
     // Public Methods
@@ -123,6 +125,47 @@ class OAuthTransactions extends Component
         $this->_issueCookie($transaction, $browserSecret);
 
         return Craft::$app->getResponse()->redirect($this->_authorizationTarget($transaction));
+    }
+
+    /**
+     * When Craft's cookies use `SameSite=Strict`, browsers withhold them from the provider's cross-site redirect back
+     * to the callback. The callback would then run without the user's session, replace it with a new one, and send
+     * the user to the control panel login. Responding with a page that reloads the callback makes the browser repeat
+     * the request from this site, with the session cookie attached, before anything touches the session.
+     */
+    public function reloadCrossSiteCallback(): ?Response
+    {
+        $request = Craft::$app->getRequest();
+        $sameSite = (string)Craft::$app->getConfig()->getGeneral()->sameSiteCookieValue;
+
+        // Lax and None session cookies already reach a top-level GET callback, and a POST callback can't be reloaded.
+        if (!$request->getIsGet() || strcasecmp($sameSite, Cookie::SAME_SITE_STRICT) !== 0) {
+            return null;
+        }
+
+        // Rely on the browser saying the navigation came from another site, and only reload once to rule out loops.
+        if ($request->getQueryParam(self::SAME_SITE_PARAM) !== null || $request->getHeaders()->get('Sec-Fetch-Site') !== 'cross-site') {
+            return null;
+        }
+
+        // Append to the raw relative URL so the provider's parameters reach the reloaded request unchanged.
+        $url = $request->getUrl();
+        $url .= (str_contains($url, '?') ? '&' : '?') . self::SAME_SITE_PARAM . '=1';
+        $encodedUrl = Html::encode($url);
+
+        $response = Craft::$app->getResponse();
+        $response->format = Response::FORMAT_RAW;
+        $response->getHeaders()
+            ->set('Content-Type', 'text/html; charset=UTF-8')
+            ->set('Cache-Control', 'no-store')
+            ->set('Referrer-Policy', 'no-referrer');
+
+        // A meta refresh needs no inline script, so it still works under a strict Content Security Policy.
+        $response->content = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex">' .
+            '<meta http-equiv="refresh" content="0;url=' . $encodedUrl . '"></head>' .
+            '<body><a href="' . $encodedUrl . '">' . Html::encode(Craft::t('app', 'Continue')) . '</a></body></html>';
+
+        return $response;
     }
 
     public function claim(?string $ownerHandle = null, ?string $transactionId = null): array
