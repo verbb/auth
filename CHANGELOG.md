@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 - 2026-12-11
 
 ### Added
 - Added `OAuth::reloadCrossSiteCallback()`, so OAuth callbacks keep the signed-in user’s session on sites that set `sameSiteCookieValue` to `Strict`. ([verbb/xero#14](https://github.com/verbb/xero/issues/14))
