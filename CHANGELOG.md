@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Update the [docs](https://verbb.io/packages/auth) example for connecting an account. If your module is based on the earlier example, compare its connect and callback actions with the new one.
+
 ### Fixed
 - Fixed a low-severity information disclosure vulnerability.
 

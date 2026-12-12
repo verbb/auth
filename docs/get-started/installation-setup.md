@@ -15,23 +15,15 @@ composer require verbb/auth
 ```
 
 ## Setup
-To use the Auth module in your plugin, just call `Auth::getInstance()` and any service or function you require.
+To use the Auth module in your plugin, just call `Auth::getInstance()` and any service or function you require. For example, to get all the stored tokens for your plugin:
 
 ```php
-public function init(): void
-{
-    parent::init();
+use verbb\auth\Auth;
 
-    // For example, connecting your "my-plugin" plugin's provider. 
-    // Provider being a class that includes `OAuthProviderTrait` or implements `OAuthProviderInterface`
-    \verbb\auth\Auth::getInstance()->getOAuth()->connect('my-plugin', $providerInstance);
-
-    // Or, getting all stored tokens for your plugin
-    \verbb\auth\Auth::getInstance()->getTokens()->getAllOwnerTokens('my-plugin');
-
-    // ...
-}
+$tokens = Auth::getInstance()->getTokens()->getAllOwnerTokens('my-plugin');
 ```
+
+To connect a provider, you'll need a controller with an action to start the connection and another to receive the provider's response. See [Usage](../feature-tour/usage.md) for a full example.
 
 ### Migrations
 Because the Auth plugin stores OAuth tokens in its own database table that's plugin-agnostic, you'll need to ensure that Auth's migration is run. In your plugin's `migrations\Install.php` file, add the following:
