@@ -4,6 +4,7 @@ namespace verbb\auth\base;
 use verbb\auth\Auth;
 use verbb\auth\events\TokenEvent;
 use verbb\auth\exceptions\OAuthTokenRefreshException;
+use verbb\auth\helpers\ExceptionMessage;
 use verbb\auth\helpers\UrlHelper as AuthUrlHelper;
 use verbb\auth\models\Token;
 use verbb\auth\services\Tokens;
@@ -14,9 +15,6 @@ use craft\helpers\Json;
 use craft\helpers\UrlHelper;
 
 use Closure;
-use Error;
-use Exception;
-use ReflectionProperty;
 use Throwable;
 
 use League\OAuth2\Client\Token\AccessTokenInterface;
@@ -326,9 +324,6 @@ trait ProviderTrait
 
     private function _redactExceptionMessage(Throwable $e, ?Token $token): void
     {
-        $message = $e->getMessage();
-        $redacted = $message;
-
         $secrets = [$token?->accessToken, $token?->refreshToken];
 
         // Tokens built in memory may only have the League token object populated
@@ -339,19 +334,7 @@ trait ProviderTrait
             $secrets[] = $accessToken->getRefreshToken();
         }
 
-        foreach (array_unique(array_filter($secrets)) as $secret) {
-            $redacted = str_replace([$secret, rawurlencode($secret), urlencode($secret)], '[redacted]', $redacted);
-        }
-
-        $redacted = preg_replace('/([?&](?:access_token|refresh_token|client_secret|oauth_token|appsecret_proof)=)[^&#\s`\'"]+/i', '$1[redacted]', $redacted);
-
-        if ($redacted === $message) {
-            return;
-        }
-
-        // Update the message in place so callers still receive the original exception, with its class, code, request and response
-        $property = new ReflectionProperty($e instanceof Exception ? Exception::class : Error::class, 'message');
-        $property->setValue($e, $redacted);
+        ExceptionMessage::redact($e, $secrets);
     }
 
     private function _isInvalidGrant(string $message): bool

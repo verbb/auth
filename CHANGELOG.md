@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a low-severity information disclosure vulnerability.
+
 ## 2.1.0 - 2026-12-11
 
 ### Added

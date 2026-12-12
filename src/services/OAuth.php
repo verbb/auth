@@ -5,11 +5,15 @@ use verbb\auth\Auth;
 use verbb\auth\base\OAuthProviderInterface;
 use verbb\auth\events\AccessTokenEvent;
 use verbb\auth\events\AuthorizationUrlEvent;
+use verbb\auth\helpers\ExceptionMessage;
 use verbb\auth\models\Token;
 
+use Craft;
 use craft\base\Component;
 
 use yii\web\Response;
+
+use Throwable;
 
 class OAuth extends Component
 {
@@ -95,7 +99,14 @@ class OAuth extends Component
         $this->trigger(self::EVENT_BEFORE_FETCH_ACCESS_TOKEN, $event);
 
         // Get the OAuth Access Token, depending on OAuth version
-        $accessToken = $provider->getAccessToken();
+        try {
+            $accessToken = $provider->getAccessToken();
+        } catch (Throwable $e) {
+            // Some providers send these in the URL, which is in the message when the request fails
+            ExceptionMessage::redact($e, $this->_getTokenExchangeSecrets($provider, $transaction));
+
+            throw $e;
+        }
 
         // Create a Token model from the access model to be returned
         $token = Auth::getInstance()->getTokens()->createToken($ownerHandle, $provider, $accessToken);
@@ -119,6 +130,16 @@ class OAuth extends Component
 
     // Private Methods
     // =========================================================================
+
+    private function _getTokenExchangeSecrets(OAuthProviderInterface $provider, array $transaction): array
+    {
+        return [
+            method_exists($provider, 'getClientSecret') ? $provider->getClientSecret() : null,
+            Craft::$app->getRequest()->getParam('code'),
+            $transaction['providerData']['pkceCode'] ?? null,
+            $transaction['providerData']['pkceVerifier'] ?? null,
+        ];
+    }
 
     private function _validateTransaction(array $transaction, string $ownerHandle, OAuthProviderInterface $provider, string|int|null $reference): void
     {
