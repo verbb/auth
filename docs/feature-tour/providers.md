@@ -5,7 +5,7 @@ All credit to the original authors of these clients.
 
 Instead of referencing the client in your plugins, you should reference our Provider class. These are a thin layer over the client that provide some additional structure. These are namespaced to `verbb\auth\providers\*`, and extend the clients.
 
-Providers add a compulsary `getBaseApiUrl()` function that returns a string for the base URL to the provider API. This is so we can create consistent HTTP clients for use in your plugins. Each provider class should either extend the `verbb\auth\base\Provider` class, or where not possible to extend, include the `verbb\auth\base\ProviderTrait`.
+Every provider must have a `getBaseApiUrl(?Token $token): ?string` function that returns the base URL for the provider’s API. This is so we can create consistent HTTP clients for use in your plugins. Use the token when the URL depends on the connected account, and return `null` when the provider has no fixed base URL. Each provider class should either extend the `verbb\auth\base\Provider` class, or where not possible to extend, include the `verbb\auth\base\ProviderTrait`.
 
 ## Adding your own
 You're more than welcome to submit a PR with another provider for us to support. You'll need to create a `client` folder of classes (as if you were submitting a package to `league/oauth2-client`) and a `provider` class. Take a look at the many examples for how to get started. Explaining the `league/oauth2-client` APIs are beyond the scope of this documentation.
