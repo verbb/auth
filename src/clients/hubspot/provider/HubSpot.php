@@ -4,10 +4,13 @@ namespace verbb\auth\clients\hubspot\provider;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
+use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\ResponseInterface;
 
 class HubSpot extends AbstractProvider
 {
+    use BearerAuthorizationTrait;
+
     protected $baseApiUrl = 'https://api.hubapi.com/oauth/v1';
 
     /**
@@ -70,6 +73,7 @@ class HubSpot extends AbstractProvider
     protected function checkResponse(ResponseInterface $response, $data)
     {
         $statusCode = $response->getStatusCode();
+
         if ($statusCode >= 400) {
             throw new IdentityProviderException(
                 isset($data['message']) ? $data['message'] : $response->getReasonPhrase(),
