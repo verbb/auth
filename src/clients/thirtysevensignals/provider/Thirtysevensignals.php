@@ -12,8 +12,8 @@ use Psr\Http\Message\RequestInterface;
 
 class Thirtysevensignals extends AbstractProvider
 {
-    use ArrayAccessorTrait,
-        BearerAuthorizationTrait;
+    use ArrayAccessorTrait;
+    use BearerAuthorizationTrait;
 
     /**
      * Get authorization url to begin OAuth flow
@@ -34,6 +34,7 @@ class Thirtysevensignals extends AbstractProvider
     protected function getAuthorizationQuery(array $params): string
     {
         $params['type'] = 'web_server';
+
         return $this->buildQueryString($params);
     }
 
@@ -55,6 +56,7 @@ class Thirtysevensignals extends AbstractProvider
     protected function getAccessTokenBody(array $params): string
     {
         $params['type'] = ($params['grant_type'] === 'refresh_token') ? 'refresh' : 'web_server';
+
         return $this->buildQueryString($params);
     }
 
@@ -99,7 +101,7 @@ class Thirtysevensignals extends AbstractProvider
             'error',
         ];
 
-        array_map(function ($error) use ($response, $data) {
+        array_map(function($error) use ($response, $data) {
             if ($message = $this->getValueByKey($data, $error)) {
                 throw new IdentityProviderException($message, $response->getStatusCode(), $response);
             }
@@ -127,9 +129,8 @@ class Thirtysevensignals extends AbstractProvider
     protected function getAccessTokenRequest(array $params): RequestInterface
     {
         $request = parent::getAccessTokenRequest($params);
-        $uri = $request->getUri()
-            ->withUserInfo($this->clientId, $this->clientSecret);
 
-        return $request->withUri($uri);
+        // Keep credentials out of the URI so guarded transports can validate the token endpoint.
+        return $request->withHeader('Authorization', 'Basic ' . base64_encode($this->clientId . ':' . $this->clientSecret));
     }
 }

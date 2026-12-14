@@ -51,7 +51,7 @@ class MicrosoftEntra extends AbstractProvider
             $error = $data['error'];
             $errorDescription = $data['error_description'];
             $errorLink = ($data['error_uri'] ?? false);
-            
+
             throw new IdentityProviderException(
                 $statusCode . ' - ' . $errorDescription . ': ' . $error . ($errorLink ? ' (see: ' . $errorLink . ')' : ''),
                 $response->getStatusCode(),
@@ -68,8 +68,8 @@ class MicrosoftEntra extends AbstractProvider
     protected function getAccessTokenRequest(array $params): RequestInterface
     {
         $request = parent::getAccessTokenRequest($params);
-        $uri = $request->getUri()->withUserInfo($this->clientId, $this->clientSecret);
 
-        return $request->withUri($uri);
+        // Keep credentials out of the URI so guarded transports can validate the token endpoint.
+        return $request->withHeader('Authorization', 'Basic ' . base64_encode($this->clientId . ':' . $this->clientSecret));
     }
 }

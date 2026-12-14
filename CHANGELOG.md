@@ -7,6 +7,8 @@
 
 ### Fixed
 - Fixed a low-severity information disclosure vulnerability.
+- Fixed AWeber, CleverReach, Front, Help Scout, Intercom, LiveChat and Procurios tokens not refreshing in Formie 4, which stopped submissions being sent once the token expired.
+- Fixed all Marketo requests failing in Formie 4.
 
 ## 2.1.0 - 2026-12-11
 

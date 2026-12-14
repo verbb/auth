@@ -1,4 +1,5 @@
-<?php namespace verbb\auth\clients\bitbucket\provider;
+<?php
+namespace verbb\auth\clients\bitbucket\provider;
 
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
@@ -11,8 +12,8 @@ use Psr\Http\Message\RequestInterface;
 
 class Bitbucket extends AbstractProvider
 {
-    use ArrayAccessorTrait,
-        BearerAuthorizationTrait;
+    use ArrayAccessorTrait;
+    use BearerAuthorizationTrait;
 
     /**
      * Get authorization url to begin OAuth flow
@@ -84,7 +85,7 @@ class Bitbucket extends AbstractProvider
             'error.message',
         ];
 
-        array_map(function ($error) use ($response, $data) {
+        array_map(function($error) use ($response, $data) {
             if ($message = $this->getValueByKey($data, $error)) {
                 throw new IdentityProviderException($message, $response->getStatusCode(), $response);
             }
@@ -112,9 +113,8 @@ class Bitbucket extends AbstractProvider
     protected function getAccessTokenRequest(array $params): RequestInterface
     {
         $request = parent::getAccessTokenRequest($params);
-        $uri = $request->getUri()
-            ->withUserInfo($this->clientId, $this->clientSecret);
 
-        return $request->withUri($uri);
+        // Keep credentials out of the URI so guarded transports can validate the token endpoint.
+        return $request->withHeader('Authorization', 'Basic ' . base64_encode($this->clientId . ':' . $this->clientSecret));
     }
 }
