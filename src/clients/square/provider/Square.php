@@ -37,6 +37,7 @@ class Square extends AbstractProvider
     protected function getConnectUrl(string $path): string
     {
         $staging = $this->debug ? 'staging' : '';
+
         return "https://connect.squareup{$staging}.com/{$path}";
     }
 
@@ -52,7 +53,7 @@ class Square extends AbstractProvider
 
     public function getResourceOwnerDetailsUrl(AccessToken $token): string
     {
-        return $this->getConnectUrl('v1/me');
+        return $this->getConnectUrl('v2/merchants/me');
     }
 
     /**
@@ -133,6 +134,6 @@ class Square extends AbstractProvider
 
     protected function createResourceOwner(array $response, AccessToken $token): SquareMerchant
     {
-        return new SquareMerchant($response);
+        return new SquareMerchant($response['merchant'] ?? $response);
     }
 }

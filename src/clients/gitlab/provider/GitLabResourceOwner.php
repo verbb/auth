@@ -7,7 +7,6 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-
 namespace verbb\auth\clients\gitlab\provider;
 
 use GitLab\Client;
@@ -58,6 +57,7 @@ class GitLabResourceOwner implements ResourceOwnerInterface
         if (!class_exists('\\GitLab\\Client')) {
             throw new LogicException(__METHOD__ . ' requires package m4tthumphrey/php-gitlab-api to be installed and autoloaded'); // @codeCoverageIgnore
         }
+
         $client = new Client($builder);
         $client->setUrl(rtrim($this->domain, '/') . self::PATH_API);
         $client->authenticate($this->token->getToken(), Client::AUTH_OAUTH_TOKEN);
@@ -96,7 +96,7 @@ class GitLabResourceOwner implements ResourceOwnerInterface
     /**
      * Email address of the owner.
      */
-    public function getEmail(): string
+    public function getEmail(): ?string
     {
         return $this->get('email');
     }

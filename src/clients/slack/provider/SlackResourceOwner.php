@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\slack\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
@@ -13,7 +12,6 @@ use League\OAuth2\Client\Provider\ResourceOwnerInterface;
  */
 class SlackResourceOwner implements ResourceOwnerInterface
 {
-
     /**
      * @var array
      */
@@ -46,7 +44,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getId(): ?string
     {
-        return $this->response['user']['id'] ?: null;
+        return ($this->response['user']['id'] ?? null) ?: null;
     }
 
 
@@ -57,7 +55,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getName(): ?string
     {
-        return $this->response['user']['name'] ?: null;
+        return ($this->response['user']['name'] ?? null) ?: null;
     }
 
     /**
@@ -67,7 +65,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function isDeleted(): ?bool
     {
-        return $this->response['user']['deleted'] ?: null;
+        return ($this->response['user']['deleted'] ?? null) ?: null;
     }
 
     /**
@@ -77,17 +75,17 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getColor(): ?string
     {
-        return $this->response['user']['color'] ?: null;
+        return ($this->response['user']['color'] ?? null) ?: null;
     }
 
     /**
      * Get user profile
      *
-     * @return string|null
+     * @return array|null
      */
-    public function getProfile(): ?string
+    public function getProfile(): ?array
     {
-        return $this->response['user']['profile'] ?: null;
+        return ($this->response['user']['profile'] ?? null) ?: null;
     }
 
     /**
@@ -97,7 +95,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getFirstName(): ?string
     {
-        return $this->response['user']['profile']['first_name'] ?: null;
+        return ($this->response['user']['profile']['first_name'] ?? null) ?: null;
     }
 
     /**
@@ -107,7 +105,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getLastName(): ?string
     {
-        return $this->response['user']['profile']['last_name'] ?: null;
+        return ($this->response['user']['profile']['last_name'] ?? null) ?: null;
     }
 
     /**
@@ -117,7 +115,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getRealName(): ?string
     {
-        return $this->response['user']['profile']['real_name'] ?: null;
+        return ($this->response['user']['profile']['real_name'] ?? null) ?: null;
     }
 
     /**
@@ -127,7 +125,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getEmail(): ?string
     {
-        return $this->response['user']['profile']['email'] ?: null;
+        return ($this->response['user']['profile']['email'] ?? null) ?: null;
     }
 
     /**
@@ -137,7 +135,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getSkype(): ?string
     {
-        return $this->response['user']['profile']['skype'] ?: null;
+        return ($this->response['user']['profile']['skype'] ?? null) ?: null;
     }
 
     /**
@@ -147,7 +145,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getPhone(): ?string
     {
-        return $this->response['user']['profile']['phone'] ?: null;
+        return ($this->response['user']['profile']['phone'] ?? null) ?: null;
     }
 
     /**
@@ -157,7 +155,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getImage24(): ?string
     {
-        return $this->response['user']['profile']['image_24'] ?: null;
+        return ($this->response['user']['profile']['image_24'] ?? null) ?: null;
     }
 
     /**
@@ -167,7 +165,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getImage32(): ?string
     {
-        return $this->response['user']['profile']['image_32'] ?: null;
+        return ($this->response['user']['profile']['image_32'] ?? null) ?: null;
     }
 
     /**
@@ -177,7 +175,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getImage48(): ?string
     {
-        return $this->response['user']['profile']['image_48'] ?: null;
+        return ($this->response['user']['profile']['image_48'] ?? null) ?: null;
     }
 
     /**
@@ -187,7 +185,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getImage72(): ?string
     {
-        return $this->response['user']['profile']['image_72'] ?: null;
+        return ($this->response['user']['profile']['image_72'] ?? null) ?: null;
     }
 
     /**
@@ -197,7 +195,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function getImage192(): ?string
     {
-        return $this->response['user']['profile']['image_192'] ?: null;
+        return ($this->response['user']['profile']['image_192'] ?? null) ?: null;
     }
 
     /**
@@ -207,7 +205,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function isAdmin(): ?bool
     {
-        return $this->response['user']['is_admin'] ?: null;
+        return ($this->response['user']['is_admin'] ?? null) ?: null;
     }
 
     /**
@@ -217,7 +215,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function isOwner(): ?string
     {
-        return $this->response['user']['is_owner'] ?: null;
+        return ($this->response['user']['is_owner'] ?? null) ?: null;
     }
 
     /**
@@ -227,7 +225,7 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function hasTwoFactorAuthentication(): ?bool
     {
-        return $this->response['user']['has_2fa'] ?: null;
+        return ($this->response['user']['has_2fa'] ?? null) ?: null;
     }
 
     /**
@@ -237,6 +235,6 @@ class SlackResourceOwner implements ResourceOwnerInterface
      */
     public function hasFiles(): ?bool
     {
-        return $this->response['user']['has_files'] ?: null;
+        return ($this->response['user']['has_files'] ?? null) ?: null;
     }
 }

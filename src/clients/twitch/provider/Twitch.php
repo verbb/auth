@@ -13,7 +13,7 @@ class Twitch extends AbstractProvider
 
     public const PATH_AUTHORIZE = '/oauth2/authorize';
     public const PATH_TOKEN = '/oauth2/token';
-    public const USER_RESOURCE = '//users';
+    public const USER_RESOURCE = '/helix/users';
     public const SCOPE_SEPARATOR = ' ';
 
     protected string $domain = 'https://id.twitch.tv';

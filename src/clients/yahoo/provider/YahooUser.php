@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\yahoo\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
@@ -11,12 +10,6 @@ class YahooUser implements ResourceOwnerInterface
      */
     protected array $response = [];
 
-
-    /**
-     * @var image URL
-     */
-    private image $imageUrl;
-
     /**
      * @param array $response
      */
@@ -25,43 +18,44 @@ class YahooUser implements ResourceOwnerInterface
         $this->response = $response;
     }
 
-    public function getId()
+    /**
+     * Get the user's ID. Yahoo's `sub` is the same value as the GUID its retired profile API returned.
+     *
+     * @return string|null
+     */
+    public function getId(): ?string
     {
-        return $this->response['profile']['guid'];
+        return $this->response['sub'] ?? null;
     }
 
     /**
-     * Get perferred display name.
+     * Get preferred display name.
      *
      * @return string
      */
     public function getName(): string
     {
-        /*
-        nickname is not coming in the response.
-        $this->response['profile']['nickname']
-        */
-        return $this->getFirstName() . " " . $this->getLastName();
+        return $this->response['name'] ?? trim($this->getFirstName() . ' ' . $this->getLastName());
     }
 
     /**
-     * Get perferred first name.
+     * Get preferred first name.
      *
      * @return string
      */
     public function getFirstName(): string
     {
-        return $this->response['profile']['givenName'];
+        return $this->response['given_name'] ?? '';
     }
 
     /**
-     * Get perferred last name.
+     * Get preferred last name.
      *
      * @return string
      */
     public function getLastName(): string
     {
-        return $this->response['profile']['familyName'];
+        return $this->response['family_name'] ?? '';
     }
 
     /**
@@ -71,11 +65,7 @@ class YahooUser implements ResourceOwnerInterface
      */
     public function getEmail(): ?string
     {
-        if (!empty($this->response['profile']['emails'])) {
-            return $this->response['profile']['emails'][0]['handle'];
-        }
-
-        return null;
+        return $this->response['email'] ?? null;
     }
 
     /**
@@ -85,13 +75,7 @@ class YahooUser implements ResourceOwnerInterface
      */
     public function getAvatar(): ?string
     {
-        return $this->response['imageUrl'];
-    }
-
-    public function setImageURL($url): YahooUser
-    {
-        $this->response['imageUrl'] = $url;
-        return $this;
+        return $this->response['profile_images']['image192'] ?? $this->response['picture'] ?? null;
     }
 
     /**

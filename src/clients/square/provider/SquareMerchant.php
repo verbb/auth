@@ -89,7 +89,14 @@ class SquareMerchant implements ResourceOwnerInterface
             $this->uid = $attributes['id'];
         }
 
-        $attributes = array_intersect_key($attributes, $this->toArray());
+        // Square's current API has one business name, and different keys for the country and currency
+        $attributes += [
+            'name' => $attributes['business_name'] ?? null,
+            'country_code' => $attributes['country'] ?? null,
+            'currency_code' => $attributes['currency'] ?? null,
+        ];
+
+        $attributes = array_filter(array_intersect_key($attributes, $this->toArray()), static fn($value) => $value !== null);
 
         foreach ($attributes as $key => $value) {
             $this->$key = $value;

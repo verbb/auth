@@ -5,7 +5,6 @@
  * Date: 18-05-29
  * Time: 14:26
  */
-
 namespace verbb\auth\clients\freshbooks\provider;
 
 use League\OAuth2\Client\Provider\GenericResourceOwner;
@@ -14,7 +13,6 @@ use League\OAuth2\Client\Token\AccessToken;
 
 class FreshBooksOwner implements ResourceOwnerInterface
 {
-
     /**
      * @var array
      */
@@ -51,11 +49,11 @@ class FreshBooksOwner implements ResourceOwnerInterface
     /**
      * Email of the account
      *
-     * @return string
+     * @return string|null
      */
-    public function getEmail(): string
+    public function getEmail(): ?string
     {
-        return $this->response['email'];
+        return $this->response['email'] ?? null;
     }
 
     /**

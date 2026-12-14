@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\infusionsoft\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
@@ -26,9 +25,9 @@ class InfusionsoftResourceOwner implements ResourceOwnerInterface
         return $this->response['global_user_id'];
     }
 
-    public function getEmail(): string
+    public function getEmail(): ?string
     {
-        return $this->response['email'];
+        return $this->response['email'] ?? null;
     }
 
     public function getFamilyName(): string

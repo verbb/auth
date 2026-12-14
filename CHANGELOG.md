@@ -10,6 +10,11 @@
 - Fixed AWeber, CleverReach, Front, Help Scout, Intercom, LiveChat and Procurios tokens not refreshing in Formie 4, which stopped submissions being sent once the token expired.
 - Fixed all Marketo requests failing in Formie 4.
 - Fixed API requests for Drip, Foursquare, HubSpot, LiveChat, Vend and WeChat being sent without the access token.
+- Fixed an error when fetching Slack account details.
+- Fixed Yahoo account details using a profile API that Yahoo has shut down. They now come from Yahoo’s OpenID Connect API, so your Yahoo app needs **OpenID Connect Permissions** with **Email** and **Profile** enabled.
+- Fixed Square account details using an API that Square has removed. Square’s replacement doesn’t include an email address.
+- Fixed Twitch account details being requested from the wrong URL.
+- Fixed an error when fetching FreshBooks, GitLab, GoToWebinar, Infusionsoft, Linode, Mail.ru, Shopify, Stripe and Twitch account details that don’t include an email address.
 
 ## 2.1.0 - 2026-12-11
 

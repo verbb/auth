@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\mailru\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
@@ -32,11 +31,11 @@ class MailruResourceOwner implements ResourceOwnerInterface
     /**
      * User's email address
      *
-     * @return string Email address
+     * @return string|null Email address
      */
-    public function getEmail(): string
+    public function getEmail(): ?string
     {
-        return $this->response['email'];
+        return $this->response['email'] ?? null;
     }
 
     /**

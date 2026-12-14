@@ -8,7 +8,6 @@
 //  this file. If not, see <http://opensource.org/licenses/MIT>.
 //
 //----------------------------------------------------------------------
-
 namespace verbb\auth\clients\linode\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
@@ -61,9 +60,9 @@ class LinodeResourceOwner implements ResourceOwnerInterface
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getEmail(): string
+    public function getEmail(): ?string
     {
         return $this->getValueByKey($this->response, 'email');
     }

@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\gotowebinar\provider;
 
 use League\OAuth2\Client\Tool\ArrayAccessorTrait;
@@ -9,7 +8,7 @@ use League\OAuth2\Client\Provider\ResourceOwnerInterface;
  * Classes implementing `ResourceOwnerInterface` may be used to represent
  * the resource owner authenticated with a service provider.
  */
-class GotoWebinarResourceOwner implements ResourceOwnerInterface 
+class GotoWebinarResourceOwner implements ResourceOwnerInterface
 {
     use ArrayAccessorTrait;
 
@@ -22,7 +21,7 @@ class GotoWebinarResourceOwner implements ResourceOwnerInterface
 
     /**
      * Creates new resource owner.
-     * 
+     *
      * @example from docs
      * [
      *  [key] (string)           =>	"Numeric value assigned within the LogMeIn system for a user-product pairing."
@@ -36,43 +35,43 @@ class GotoWebinarResourceOwner implements ResourceOwnerInterface
      *  [name] (string)          =>	"Account name created by user at time of account creation."
      *  [adminRoles] (role list) => "The admin roles, if any, assigned to this user for this account."
      * ]
-     * 
+     *
      * @example from real case
      * [
-     *  [key] => 5226234234256588012, 
-     *  [accountKey] => 3573452345454655708, 
-     *  [email] => myname@company.com, 
-     *  [firstName] => Company, 
-     *  [lastName] => Training, 
-     *  [locale] => it_IT, 
-     *  [timeZone] => Europe/Amsterdam, 
+     *  [key] => 5226234234256588012,
+     *  [accountKey] => 3573452345454655708,
+     *  [email] => myname@company.com,
+     *  [firstName] => Company,
+     *  [lastName] => Training,
+     *  [locale] => it_IT,
+     *  [timeZone] => Europe/Amsterdam,
      *  [adminRoles] => [
-     *      [0] => MANAGE_SETTINGS, 
-     *      [1] => MANAGE_SEATS, 
-     *      [2] => MANAGE_DEVICE_GROUPS, 
-     *      [3] => MANAGE_GROUPS, 
-     *      [4] => MANAGE_SETTINGS_PROFILES, 
-     *      [5] => SUPER_USER, 
-     *      [6] => RUN_REPORTS, 
+     *      [0] => MANAGE_SETTINGS,
+     *      [1] => MANAGE_SEATS,
+     *      [2] => MANAGE_DEVICE_GROUPS,
+     *      [3] => MANAGE_GROUPS,
+     *      [4] => MANAGE_SETTINGS_PROFILES,
+     *      [5] => SUPER_USER,
+     *      [6] => RUN_REPORTS,
      *      [7] => MANAGE_USERS
-     *  ], 
+     *  ],
      *  [accounts] => [
      *      [0] => [
-     *          [key] => 3573263565346546368, 
-     *          [name] => Company, 
+     *          [key] => 3573263565346546368,
+     *          [name] => Company,
      *          [adminRoles] => [
-     *              [0] => SUPER_USER, 
-     *              [1] => MANAGE_USERS, 
-     *              [2] => MANAGE_SEATS, 
-     *              [3] => MANAGE_SETTINGS, 
-     *              [4] => MANAGE_GROUPS, 
-     *              [5] => RUN_REPORTS, 
-     *              [6] => MANAGE_DEVICE_GROUPS, 
+     *              [0] => SUPER_USER,
+     *              [1] => MANAGE_USERS,
+     *              [2] => MANAGE_SEATS,
+     *              [3] => MANAGE_SETTINGS,
+     *              [4] => MANAGE_GROUPS,
+     *              [5] => RUN_REPORTS,
+     *              [6] => MANAGE_DEVICE_GROUPS,
      *              [7] => MANAGE_SETTINGS_PROFILES
      *           ]
      *        ]
-     *   ], 
-     *   [createTime] => 1506076497748, 
+     *   ],
+     *   [createTime] => 1506076497748,
      *   [products] => [[0] => G2W, [1] => G2M]
      * ]
      *
@@ -116,9 +115,9 @@ class GotoWebinarResourceOwner implements ResourceOwnerInterface
     /**
      * Get resource owner Email
      *
-     * @return string
+     * @return string|null
      */
-    public function getEmail(): string
+    public function getEmail(): ?string
     {
         return $this->getValueByKey($this->response, 'email');
     }

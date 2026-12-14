@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\shopify\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
@@ -8,7 +7,7 @@ use League\OAuth2\Client\Tool\ArrayAccessorTrait;
 class ShopifyStore implements ResourceOwnerInterface
 {
     use ArrayAccessorTrait;
-    
+
     /**
      * @var array
      */
@@ -40,9 +39,9 @@ class ShopifyStore implements ResourceOwnerInterface
     /**
      * Get shop email.
      *
-     * @return string
+     * @return string|null
      */
-    public function getEmail(): string
+    public function getEmail(): ?string
     {
         return $this->getValueByKey($this->response, 'shop.email');
     }

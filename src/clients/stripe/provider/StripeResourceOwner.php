@@ -1,6 +1,4 @@
 <?php
-
-
 namespace verbb\auth\clients\stripe\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
@@ -47,11 +45,11 @@ class StripeResourceOwner implements ResourceOwnerInterface
     /**
      * The primary user’s email address
      *
-     * @return string
+     * @return string|null
      */
-    public function getEmail(): string
+    public function getEmail(): ?string
     {
-        return $this->response['email'];
+        return $this->response['email'] ?? null;
     }
 
     /**

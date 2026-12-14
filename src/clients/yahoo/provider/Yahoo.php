@@ -21,8 +21,6 @@ class Yahoo extends AbstractProvider
     */
     protected string $language = "en-us";
 
-    private string $imageSize = '192x192';
-
     public function getBaseAuthorizationUrl(): string
     {
         return 'https://api.login.yahoo.com/oauth2/request_auth';
@@ -35,28 +33,7 @@ class Yahoo extends AbstractProvider
 
     public function getResourceOwnerDetailsUrl(AccessToken $token): string
     {
-        $guid = $token->getResourceOwnerId();
-
-        return 'https://social.yahooapis.com/v1/user/' . $guid . '/profile?format=json';
-    }
-
-    /**
-     * Get user image from provider
-     *
-     * @param array $response
-     * @param AccessToken $token
-     *
-     * @return array
-     */
-    protected function getUserImage(array $response, AccessToken $token): array
-    {
-        $guid = $token->getResourceOwnerId();
-
-        $url = 'https://social.yahooapis.com/v1/user/' . $guid . '/profile/image/' . $this->imageSize . '?format=json';
-
-        $request = $this->getAuthenticatedRequest('get', $url, $token);
-
-        return $this->getResponse($request);
+        return 'https://api.login.yahoo.com/openid/v1/userinfo';
     }
 
     protected function getAuthorizationParameters(array $options): array
@@ -70,10 +47,7 @@ class Yahoo extends AbstractProvider
 
     protected function getDefaultScopes(): array
     {
-        /*
-           No scope is required. scopes are part of APP Settings.
-        */
-        return [];
+        return ['openid', 'profile', 'email'];
     }
 
     protected function getScopeSeparator(): string
@@ -94,31 +68,13 @@ class Yahoo extends AbstractProvider
                 $code = -1;
                 $error = $error['description'];
             }
+
             throw new IdentityProviderException(ProviderError::message($data, $response->getReasonPhrase()), $code, $data);
         }
     }
 
     protected function createResourceOwner(array $response, AccessToken $token): YahooUser|ResourceOwnerInterface
     {
-        $user = new YahooUser($response);
-
-        $imageUrl = $this->getUserImageUrl($response, $token);
-
-        return $user->setImageURL($imageUrl);
-    }
-
-    /**
-     * Get user image url from provider, if available
-     *
-     * @param array $response
-     * @param AccessToken $token
-     *
-     * @return string|null
-     */
-    protected function getUserImageUrl(array $response, AccessToken $token): ?string
-    {
-        $image = $this->getUserImage($response, $token);
-
-        return $image['image']['imageUrl'] ?? null;
+        return new YahooUser($response);
     }
 }

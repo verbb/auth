@@ -108,9 +108,9 @@ class TwitchResourceOwner implements ResourceOwnerInterface
     /**
      * User’s email address. Returned if the request includes the user:read:email scope.
      *
-     * @return string
+     * @return string|null
      */
-    public function getEmail(): string
+    public function getEmail(): ?string
     {
         return $this->getValueByKey($this->response, 'email');
     }
