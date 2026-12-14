@@ -15,6 +15,7 @@
 - Fixed Square account details using an API that Square has removed. Square’s replacement doesn’t include an email address.
 - Fixed Twitch account details being requested from the wrong URL.
 - Fixed an error when fetching FreshBooks, GitLab, GoToWebinar, Infusionsoft, Linode, Mail.ru, Shopify, Stripe and Twitch account details that don’t include an email address.
+- Fixed Stack Exchange connections failing to start, and custom scopes not being sent correctly.
 
 ## 2.1.0 - 2026-12-11
 

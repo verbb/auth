@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\stackexchange\provider;
 
 use verbb\auth\clients\stackexchange\provider\exception\StackExchangeException;
@@ -91,11 +90,18 @@ class StackExchange extends AbstractProvider
         $options['client_id'] = $this->clientId;
 
         if (empty($options['state'])) {
-            $options['state'] = $this->state;
+            $options['state'] = $this->getRandomState();
         }
+
+        // Auth reads the state back from the provider, so it can check it in the callback
+        $this->state = $options['state'];
 
         if (empty($options['scope'])) {
             $options['scope'] = $this->scope;
+        }
+
+        if (is_array($options['scope'])) {
+            $options['scope'] = implode($this->getScopeSeparator(), $options['scope']);
         }
 
         if (empty($options['redirect_uri'])) {
