@@ -18,6 +18,7 @@
 - Fixed Stack Exchange connections failing to start, and custom scopes not being sent correctly.
 - Fixed the Trello provider being unable to connect. It now uses Trello’s OAuth 2, which needs a client ID and secret from an OAuth 2.0 client in your Trello app instead of the API key and secret.
 - Fixed the Telegram provider being unable to connect. It now uses Telegram’s OpenID Connect login, which needs the client ID and secret from your bot’s **Login Widget** settings in BotFather instead of the bot’s access token.
+- Fixed people who are required to reset their password being able to finish connecting an account.
 
 ## 2.1.0 - 2026-12-11
 

@@ -26,6 +26,7 @@ namespace {
     use verbb\auth\helpers\Session;
     use verbb\auth\services\OAuthTransactions;
     use yii\caching\ArrayCache;
+    use yii\db\Connection;
     use yii\web\Cookie;
     use yii\web\CookieCollection;
     use yii\web\Response;
@@ -235,6 +236,7 @@ namespace {
     {
         public bool $admin = false;
         public bool $locked = false;
+        // Craft's user queries don't select this column, so a loaded user always has the default.
         public bool $passwordResetRequired = false;
         public string $status = 'active';
         public array $permissions = ['manage-integrations'];
@@ -287,6 +289,7 @@ namespace {
         public FixtureSession $session;
         public FixtureUser $user;
         public FixtureUsers $users;
+        public Connection $db;
 
         public function __construct()
         {
@@ -298,6 +301,14 @@ namespace {
             $this->session = new FixtureSession();
             $this->user = new FixtureUser();
             $this->users = new FixtureUsers();
+            $this->db = new Connection(['dsn' => 'sqlite::memory:']);
+            $this->db->createCommand('CREATE TABLE users (id INTEGER PRIMARY KEY, passwordResetRequired BOOLEAN NOT NULL)')->execute();
+            $this->db->createCommand()->insert('users', ['id' => 42, 'passwordResetRequired' => false])->execute();
+        }
+
+        public function getDb(): Connection
+        {
+            return $this->db;
         }
 
         public function getCache(): FixtureCache
@@ -676,7 +687,7 @@ namespace {
         } elseif ($invalidActorState === 'locked') {
             $app->users->storedUser->locked = true;
         } elseif ($invalidActorState === 'password-reset') {
-            $app->users->storedUser->passwordResetRequired = true;
+            $app->db->createCommand()->update('users', ['passwordResetRequired' => true], ['id' => 42])->execute();
         } else {
             $app->users->storedUser = null;
         }
@@ -689,6 +700,7 @@ namespace {
             $invalidActorRejected = true;
         }
         check("A {$invalidActorState} initiator cannot finish an OAuth callback", $invalidActorRejected);
+        $app->db->createCommand()->update('users', ['passwordResetRequired' => false], ['id' => 42])->execute();
     }
 
     $app->users->storedUser = new FixtureStoredUser();

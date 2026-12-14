@@ -7,6 +7,8 @@ use verbb\auth\helpers\Session;
 
 use Craft;
 use craft\base\Component;
+use craft\db\Query;
+use craft\db\Table;
 use craft\elements\User;
 use craft\helpers\Html;
 use craft\helpers\UrlHelper;
@@ -224,7 +226,7 @@ class OAuthTransactions extends Component
             !$user ||
             $user->getStatus() !== User::STATUS_ACTIVE ||
             $user->locked ||
-            $user->passwordResetRequired ||
+            $this->_isPasswordResetRequired((int)$initiatingUserId) ||
             !$authorizeUser($user)
         ) {
             throw new ForbiddenHttpException('The OAuth transaction is no longer authorized.');
@@ -236,6 +238,15 @@ class OAuthTransactions extends Component
 
     // Private Methods
     // =========================================================================
+
+    private function _isPasswordResetRequired(int $userId): bool
+    {
+        // Craft's user queries don't select this column, so the property is always false on a loaded user.
+        return (new Query())
+            ->from(Table::USERS)
+            ->where(['id' => $userId, 'passwordResetRequired' => true])
+            ->exists();
+    }
 
     private function _authorizationTarget(array $transaction): string
     {
