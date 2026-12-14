@@ -12,10 +12,10 @@ class TrelloUser implements ResourceOwnerInterface
 
     public function __construct(array $response)
     {
-        $this->id = $response['id'];
-        $this->email = $response['email'];
-        $this->name = $response['fullName'];
-        $this->photo = $response['avatarUrl'];
+        $this->id = $response['id'] ?? null;
+        $this->email = $response['email'] ?? null;
+        $this->name = $response['fullName'] ?? null;
+        $this->photo = $response['avatarUrl'] ?? null;
     }
 
     public function getId()
