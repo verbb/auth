@@ -10,6 +10,8 @@ use Psr\Http\Message\ResponseInterface;
 
 class LiveChat extends AbstractProvider
 {
+    use BearerAuthorizationTrait;
+
     public function getBaseAuthorizationUrl(): string
     {
         return 'https://accounts.livechat.com/';

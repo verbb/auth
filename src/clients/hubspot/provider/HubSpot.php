@@ -4,10 +4,13 @@ namespace verbb\auth\clients\hubspot\provider;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
+use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\ResponseInterface;
 
 class HubSpot extends AbstractProvider
 {
+    use BearerAuthorizationTrait;
+
     protected string $hubspotApiUrl = 'https://api.hubapi.com/oauth/v1';
 
     /**

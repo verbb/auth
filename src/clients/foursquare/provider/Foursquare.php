@@ -1,12 +1,16 @@
-<?php namespace verbb\auth\clients\foursquare\provider;
+<?php
+namespace verbb\auth\clients\foursquare\provider;
 
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
+use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\ResponseInterface;
 
 class Foursquare extends AbstractProvider
 {
+    use BearerAuthorizationTrait;
+
     /**
      * Get authorization url to begin OAuth flow
      *
@@ -62,6 +66,7 @@ class Foursquare extends AbstractProvider
     protected function checkResponse(ResponseInterface $response, $data): void
     {
         $statusCode = $response->getStatusCode();
+
         if ($statusCode >= 400) {
             throw new IdentityProviderException(
                 $data['meta']['errorDetail'] ?? $response->getReasonPhrase(),

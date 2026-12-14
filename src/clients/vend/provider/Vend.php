@@ -1,10 +1,10 @@
 <?php
-
 namespace verbb\auth\clients\vend\provider;
 
 use GuzzleHttp\Client;
 use verbb\auth\clients\vend\provider\exception\VendProviderException;
 use League\OAuth2\Client\Token\AccessToken;
+use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\ResponseInterface;
 use verbb\auth\clients\vend\provider\vendapi\VendAPI;
 
@@ -14,6 +14,8 @@ use InvalidArgumentException;
 
 class Vend extends AbstractProvider
 {
+    use BearerAuthorizationTrait;
+
     public const VEND_AUTHORIZATION_URI = 'https://secure.vendhq.com/connect';
     public const VEND_API_URI = 'https://%s.vendhq.com';
     public const VEND_ACCESS_TOKEN_URI = 'https://%s.vendhq.com/api/1.0/token';
@@ -33,6 +35,7 @@ class Vend extends AbstractProvider
 
         if (empty($options['storeName'])) {
             $message = 'The "storeName" option not set. Please set Store Name.';
+
             throw new InvalidArgumentException($message);
         }
 
@@ -95,6 +98,7 @@ class Vend extends AbstractProvider
         if (!empty($data['error'])) {
             $message = $data['error'];
             $message = isset($data['error_description']) ? $message . ': '. $data['error_description'] : $message;
+
             throw new Exception($message);
         }
     }
@@ -138,6 +142,7 @@ class Vend extends AbstractProvider
     private function assertRequiredOptions(array $options): void
     {
         $missing = array_diff_key(array_flip($this->getRequiredOptions()), $options);
+
         if (!empty($missing)) {
             throw new InvalidArgumentException(
                 'Required options not defined: ' . implode(', ', array_keys($missing))

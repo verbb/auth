@@ -7,10 +7,13 @@ use verbb\auth\helpers\ProviderError;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
+use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\ResponseInterface;
 
 class Drip extends AbstractProvider
 {
+    use BearerAuthorizationTrait;
+
     public const ACCESS_TOKEN_RESOURCE_OWNER_ID = 'id';
 
     /**

@@ -166,6 +166,13 @@ trait ProviderTrait
             // Perform the actual request
             $request = $this->getAuthenticatedRequest($method, $url, $accessToken, $options);
 
+            // League sends its own `Authorization` header alongside one from the caller, so keep just the caller's
+            foreach ($options['headers'] ?? [] as $name => $value) {
+                if (strtolower((string)$name) === 'authorization') {
+                    $request = $request->withHeader($name, $value);
+                }
+            }
+
             // Don't use `getParsedResponse()`, some providers wrap their own exceptions that replace Guzzle `BadResponseException`
             // exceptions which has all the good bits like status codes. Instead, we want that exception thrown to be handled upstream.
             // And of course, so they're properly handled by providers, still call `parseResponse()` and `checkResponse()`.
