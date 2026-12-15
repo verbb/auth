@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- Added an index to the OAuth token table, so finding a token stays fast on sites with many stored tokens, such as from Social Login sign-ins.
 - Update the [docs](https://verbb.io/packages/auth) example for connecting an account. If your module is based on the earlier example, compare its connect and callback actions with the new one.
 
 ### Fixed
