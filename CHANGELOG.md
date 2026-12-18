@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.47 - 2026-12-19
 
 ### Fixed
 - Fixed API requests for Drip, Foursquare, HubSpot and Vend being sent without the access token.
