@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.0 - 2026-12-19
 
 ### Changed
 - Added an index to the OAuth token table, so finding a token stays fast on sites with many stored tokens, such as from Social Login sign-ins.
