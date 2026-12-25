@@ -197,8 +197,8 @@ If a site sets `sameSiteCookieValue` to `Strict`, browsers don’t send Craft’
 If your callback needs values such as a provider handle, pass only those explicit values as the fourth `connect()` argument. `claimCallback()` and `claimAuthorizedCallback()` restore them through Auth’s session helper for compatibility:
 
 ```php
-return $oauth->connect('my-plugin-handle', $provider, $provider->handle, [
-    'providerHandle' => $provider->handle,
+return $oauth->connect('my-plugin-handle', $provider, 'some-reference', [
+    'providerHandle' => 'facebook',
 ]);
 ```
 
@@ -234,7 +234,38 @@ So what does Auth do to help with this overall process, rather than doing it you
 ### OAuth Provider
 The `OAuthProvider` class (or the `OAuthProviderTrait`) contains useful logic for creating an OAuth-based provider. It handles normalizing logic between OAuth 1 and 2 providers.
 
-The only requirement is to define a `getOAuthProviderClass()` method that returns the class of a league-based provider.
+The only requirement is to define a `getOAuthProviderClass()` method that returns the class of an Auth provider, such as `verbb\auth\providers\Facebook`.
+
+To use another [`league/oauth2-client`](https://github.com/thephpleague/oauth2-client) package, extend its provider class, include the `verbb\auth\base\ProviderTrait` and add a `getBaseApiUrl()` method. Return your class from `getOAuthProviderClass()` instead of the package's own, because Auth calls methods that only the trait has.
+
+```php
+<?php
+namespace modules\sitemodule\providers;
+
+use verbb\auth\base\ProviderTrait;
+use verbb\auth\models\Token;
+
+use Vendor\OAuth2\Client\Provider\Example;
+
+class ExampleClient extends Example
+{
+    // Traits
+    // =========================================================================
+
+    use ProviderTrait;
+
+
+    // Public Methods
+    // =========================================================================
+
+    public function getBaseApiUrl(?Token $token): ?string
+    {
+        return 'https://api.example.com/v1/';
+    }
+}
+```
+
+`OAuthProvider` provides:
 
 - `clientId` and `clientSecret` properties, with auto-env variable parsing
 - `redirectUri` to set the redirect URI.
@@ -245,4 +276,4 @@ The only requirement is to define a `getOAuthProviderClass()` method that return
 - `getAuthorizationUrl()` the authorization URL.
 - `getAccessToken()` to return the access token from an authorization request.
 - `getToken()` to define logic on how to retrieve a token from the database, once created.
-- `request()` to trigger an authenticated API request, based on the `getToken()` token.
+- `request()` to trigger an authenticated API request, based on the `getToken()` token. This works for OAuth 2 providers only.

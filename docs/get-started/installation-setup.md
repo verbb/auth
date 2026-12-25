@@ -40,6 +40,8 @@ class Install extends \craft\db\Migration
         $this->createTables();
 
         // ...
+
+        return true;
     }
 }
 ```

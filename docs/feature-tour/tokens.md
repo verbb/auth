@@ -35,8 +35,11 @@ $token = Auth::getInstance()->getTokens()->createToken('plugin-handle', $provide
 // For a given token, update or create it. This is useful when creating or updating tokens for a plugin, provider and reference
 $success = Auth::getInstance()->getTokens()->upsertToken($token);
 
-// Refresh an access token (if the access token supports refreshing)
-$success = Auth::getInstance()->getTokens()->refreshToken($token, $accessToken);
+// Fetch a new access token from an OAuth 2 provider when the stored one has expired. `request()` does this for you
+$token = $provider->getOAuthProvider()->refreshToken($token);
+
+// Update a token with a new access token you've already fetched from the provider, and save it
+$success = Auth::getInstance()->getTokens()->refreshToken($token, $newAccessToken);
 
 // Saves a token
 $success = Auth::getInstance()->getTokens()->saveToken($token);

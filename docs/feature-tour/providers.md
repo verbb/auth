@@ -5,15 +5,21 @@ All credit to the original authors of these clients.
 
 Instead of referencing the client in your plugins, you should reference our Provider class. These are a thin layer over the client that provide some additional structure. These are namespaced to `verbb\auth\providers\*`, and extend the clients.
 
-Every provider must have a `getBaseApiUrl(?Token $token): ?string` function that returns the base URL for the provider’s API. This is so we can create consistent HTTP clients for use in your plugins. Use the token when the URL depends on the connected account, and return `null` when the provider has no fixed base URL. Each provider class should either extend the `verbb\auth\base\Provider` class, or where not possible to extend, include the `verbb\auth\base\ProviderTrait`.
+Every provider must have a `getBaseApiUrl(?Token $token): ?string` function that returns the base URL for the provider’s API. This is so we can create consistent HTTP clients for use in your plugins. Use the token when the URL depends on the connected account, and return `null` when the provider has no fixed base URL. Each provider class should extend its League-based client and include the `verbb\auth\base\ProviderTrait`, which adds the methods Auth needs to connect and make API requests.
+
+To use a different base URL for a provider, such as a sandbox or another version of its API, pass a `baseApiUrl` option when creating it. API requests then use that URL instead of the one from `getBaseApiUrl()`.
 
 ## Adding your own
 You're more than welcome to submit a PR with another provider for us to support. You'll need to create a `client` folder of classes (as if you were submitting a package to `league/oauth2-client`) and a `provider` class. Take a look at the many examples for how to get started. Explaining the `league/oauth2-client` APIs are beyond the scope of this documentation.
 
 ## Supported providers
-These providers extend any [league/oauth1-client](https://github.com/thephpleague/oauth2-client) or [league/oauth2-client](https://github.com/thephpleague/oauth2-client) packages, so if you would like to register your own, you can. Pull Requests are also most welcome to add support for any provider.
+These providers extend any [league/oauth1-client](https://github.com/thephpleague/oauth2-client) or [league/oauth2-client](https://github.com/thephpleague/oauth2-client) packages, so if you would like to use your own, you can. See [OAuth Provider](usage.md#oauth-provider) for what the class needs. Pull Requests are also most welcome to add support for any provider.
 
+For an OAuth 2 service that isn't listed, you can use the `verbb\auth\providers\Generic` class with the `urlAuthorize`, `urlAccessToken`, `urlResourceOwnerDetails` and `baseApiUrl` options. It adds the access token to each API request's URL as an `access_token` parameter, as well as sending it in the `Authorization` header.
+
+- [1CRM](https://1crm.com)
 - [Amazon](https://amazon.com)
+- [Amazon Cognito](https://aws.amazon.com/cognito)
 - [Apple](https://apple.com)
 - [Auth0](https://auth0.com)
 - [Authentiq](https://authentiq.com)
@@ -24,6 +30,7 @@ These providers extend any [league/oauth1-client](https://github.com/thephpleagu
 - [Box](https://box.com)
 - [Buddy](https://buddy.works)
 - [Buffer](https://buffer.com)
+- [CleverReach](https://cleverreach.com)
 - [Constant Contact](https://constantcontact.com)
 - [Deezer](https://deezer.com)
 - [DeviantArt](https://deviantart.com)
@@ -37,39 +44,49 @@ These providers extend any [league/oauth1-client](https://github.com/thephpleagu
 - [Etsy](https://etsy.com)
 - [Eventbrite](https://eventbrite.com)
 - [Facebook](https://facebook.com)
+- [FedEx](https://fedex.com)
 - [Fitbit](https://fitbit.com)
 - [Foursquare](https://foursquare.com)
+- [FreeAgent](https://freeagent.com)
 - [FreshBooks](https://freshbooks.com)
+- [Front](https://front.com)
 - [GitHub](https://github.com)
 - [GitLab](https://gitlab.com)
 - [Google](https://google.com)
 - [GoToWebinar](https://goto.com/webinar)
 - [Gumroad](https://gumroad.com)
 - [Harvest](https://getharest.com)
+- [Help Scout](https://helpscout.com)
 - [Heroku](https://heroku.com)
 - [HubSpot](https://hubspot.com)
+- [IdentityServer4](https://identityserver4.readthedocs.io)
 - [Imgur](https://imgur.com)
 - [Keap/Infusionsoft](https://keap.com)
 - [Instagram](https://instagram.com)
+- [Intercom](https://intercom.com)
 - [Jira](https://jira.com)
 - [Line](https://line.me)
 - [LinkedIn](https://linkedin.com)
 - [Linode](https://linode.com)
+- [LiveChat](https://livechat.com)
 - [Mailchimp](https://mailchimp.com)
 - [Mail.ru](https://mail.ru)
 - [Marketo](https://marketo.com)
 - [Mastodon](https://mastodon.social)
 - [Meetup](https://meetup.com)
 - [Microsoft](https://microsoft.com)
+- [Microsoft Entra](https://www.microsoft.com/security/business/microsoft-entra)
 - [Mixer](https://mixer.app)
 - [Mollie](https://mollie.com)
 - [Myob](https://myob.com)
+- [Neon CRM](https://neonone.com)
 - [Odnoklassniki](https://ok.ru)
 - [Okta](https://okta.com)
 - [ORCID](https://orcid.org)
 - [PayPal](https://paypal.com)
 - [Pinterest](https://pinterest.com)
 - [Pipedrive](https://pipedrive.com)
+- [Procurios](https://procurios.com)
 - [Reddit](https://reddit.com)
 - [Salesforce](https://salesforce.com)
 - [Shopify](https://shopify.com)
@@ -82,6 +99,8 @@ These providers extend any [league/oauth1-client](https://github.com/thephpleagu
 - [Strava](https://strava.com)
 - [Stripe](https://stripe.com)
 - [SugarCRM](https://sugarcrm.com)
+- [SuiteCRM](https://suitecrm.com)
+- [Telegram](https://telegram.org)
 - [37signals](https://37signals.com)
 - [TikTok](https://tiktok.com)
 - [Trello](https://trello.com)
@@ -96,6 +115,7 @@ These providers extend any [league/oauth1-client](https://github.com/thephpleagu
 - [Vkontakte](https://vk.com)
 - [WeChat](https://wechat.com)
 - [Weibo](https://weibo.cn)
+- [Xero](https://xero.com)
 - [Yahoo](https://yahoo.com)
 - [Yelp](https://yelp.com)
 - [Zendesk](https://zendesk.com)
