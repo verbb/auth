@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed being signed out after connecting an account with a provider that sends you back with a POST request, such as Apple, on sites where `userSessionDuration` is `0` or `sameSiteCookieValue` is `Strict`.
+
 ## 2.2.0 - 2026-12-19
 
 ### Changed

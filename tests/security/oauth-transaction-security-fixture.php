@@ -161,6 +161,13 @@ namespace {
 
     class FixtureSession extends ArrayObject
     {
+        public bool $hasSessionId = false;
+
+        public function getHasSessionId(): bool
+        {
+            return $this->hasSessionId;
+        }
+
         public function get(string $key): mixed
         {
             return $this[$key] ?? null;
@@ -826,4 +833,56 @@ namespace {
     $app->request->getHeaders()->set('Sec-Fetch-Site', 'cross-site');
     $app->request->fixtureMethod = 'POST';
     check('POST callbacks are not reloaded', $transactions->reloadCrossSiteCallback() === null);
+
+    // Lax cookies are withheld from a provider's cross-site post too, so the callback is posted again from this site once.
+    FixtureConfig::$sameSiteCookieValue = Cookie::SAME_SITE_LAX;
+    $app->request->fixtureQueryParams = [];
+    $app->request->fixtureUrl = '/callback?site=default';
+    $app->request->fixtureBodyParams = [
+        'code' => 'provider-code',
+        'state' => 'repost-state',
+        'user' => '{"name":{"firstName":"Zoë"}}',
+        'note' => '"><script>alert(1)</script>',
+        'action' => 'users/save-user',
+        'nested' => ['ignored'],
+    ];
+
+    resetResponse($app);
+    $response = $transactions->prepare('fixture');
+    $document = new DOMDocument();
+    @$document->loadHTML((string)($response?->content ?? '<p>'));
+    $form = $document->getElementsByTagName('form')->item(0);
+    $inputs = [];
+
+    foreach ($document->getElementsByTagName('input') as $input) {
+        $inputs[$input->getAttribute('name')] = $input->getAttribute('value');
+    }
+
+    check('A cross-site post without the session cookie is posted again from this site', $form?->getAttribute('method') === 'post' && $form->getAttribute('action') === '/callback?site=default&verbbAuthSameSite=1');
+    check('The posted values are kept, except any that Craft would route by', $inputs === array_diff_key($app->request->fixtureBodyParams, ['action' => 1, 'nested' => 1]));
+    check('The page encodes the posted values', !str_contains($response->content, '<script>alert'));
+    check('The page has a button for browsers that block its script', $document->getElementsByTagName('button')->length === 1);
+    check('The page leaves the session and cookies untouched', count($response->getCookies()) === 0 && $app->session->count() === 0);
+    check('The page is not cached', $response->getHeaders()->get('cache-control') === 'no-store');
+
+    resetResponse($app);
+    $app->request->fixtureUrl = '//elsewhere.test/callback';
+    check('The page only posts to this site', str_contains($transactions->prepare('fixture')->content, 'action="/elsewhere.test/callback?'));
+
+    $app->session->hasSessionId = true;
+    check('A cross-site post with the session cookie continues', $transactions->prepare('fixture') === null);
+    $app->session->hasSessionId = false;
+
+    $app->request->fixtureQueryParams = [OAuthTransactions::SAME_SITE_PARAM => '1'];
+    check('A post is only repeated once', $transactions->prepare('fixture') === null);
+    $app->request->fixtureQueryParams = [];
+
+    $app->request->getHeaders()->set('Sec-Fetch-Site', 'same-origin');
+    check('Same-origin posts continue', $transactions->prepare('fixture') === null);
+    $app->request->getHeaders()->remove('Sec-Fetch-Site');
+    check('Posts without fetch metadata continue', $transactions->prepare('fixture') === null);
+
+    $app->request->getHeaders()->set('Sec-Fetch-Site', 'cross-site');
+    $app->request->fixtureMethod = 'GET';
+    check('GET callbacks continue', $transactions->prepare('fixture') === null);
 }

@@ -100,7 +100,7 @@ class OAuthTransactions extends Component
         $transactionId = $this->_queryValue(self::PREPARE_PARAM);
 
         if ($transactionId === null) {
-            return null;
+            return $this->_repostCrossSiteCallback();
         }
 
         $mutexName = $this->_mutexName($transactionId);
@@ -140,34 +140,18 @@ class OAuthTransactions extends Component
         $request = Craft::$app->getRequest();
         $sameSite = (string)Craft::$app->getConfig()->getGeneral()->sameSiteCookieValue;
 
-        // Lax and None session cookies already reach a top-level GET callback, and a POST callback can't be reloaded.
-        if (!$request->getIsGet() || strcasecmp($sameSite, Cookie::SAME_SITE_STRICT) !== 0) {
+        // Lax and None session cookies already reach a top-level GET callback, and `prepare()` handles a POST callback.
+        if (!$request->getIsGet() || strcasecmp($sameSite, Cookie::SAME_SITE_STRICT) !== 0 || !$this->_isCrossSiteCallback()) {
             return null;
         }
 
-        // Rely on the browser saying the navigation came from another site, and only reload once to rule out loops.
-        if ($request->getQueryParam(self::SAME_SITE_PARAM) !== null || $request->getHeaders()->get('Sec-Fetch-Site') !== 'cross-site') {
-            return null;
-        }
-
-        // Append to the raw relative URL so the provider's parameters reach the reloaded request unchanged.
-        $url = $request->getUrl();
-        $url .= (str_contains($url, '?') ? '&' : '?') . self::SAME_SITE_PARAM . '=1';
-        $encodedUrl = Html::encode($url);
-
-        $response = Craft::$app->getResponse();
-        $response->format = Response::FORMAT_RAW;
-        $response->getHeaders()
-            ->set('Content-Type', 'text/html; charset=UTF-8')
-            ->set('Cache-Control', 'no-store')
-            ->set('Referrer-Policy', 'no-referrer');
+        $url = Html::encode($this->_sameSiteUrl());
 
         // A meta refresh needs no inline script, so it still works under a strict Content Security Policy.
-        $response->content = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex">' .
-            '<meta http-equiv="refresh" content="0;url=' . $encodedUrl . '"></head>' .
-            '<body><a href="' . $encodedUrl . '">' . Html::encode(Craft::t('app', 'Continue')) . '</a></body></html>';
-
-        return $response;
+        return $this->_pageResponse(
+            '<meta http-equiv="refresh" content="0;url=' . $url . '">',
+            '<a href="' . $url . '">' . Html::encode(Craft::t('app', 'Continue')) . '</a>',
+        );
     }
 
     public function claim(?string $ownerHandle = null, ?string $transactionId = null): array
@@ -238,6 +222,66 @@ class OAuthTransactions extends Component
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Some providers, such as Apple, post back to the callback. Browsers withhold the session cookie from a cross-site post
+     * unless it's `SameSite=None`, so the callback would replace the user's session with a new one, which can sign them out.
+     * Responding with a page that posts the same values again makes the request come from this site, with the cookie attached.
+     */
+    private function _repostCrossSiteCallback(): ?Response
+    {
+        $request = Craft::$app->getRequest();
+
+        // A session cookie that arrived wasn't withheld, so there's nothing to get back.
+        if (!$request->getIsPost() || !$this->_isCrossSiteCallback() || Craft::$app->getSession()->getHasSessionId()) {
+            return null;
+        }
+
+        $inputs = '';
+
+        foreach ($request->getBodyParams() as $name => $value) {
+            // Craft runs whichever action a post names, and the page must only ever post to this callback.
+            if (is_string($value) && $name !== 'action') {
+                $inputs .= Html::hiddenInput((string)$name, $value);
+            }
+        }
+
+        // Under a Content Security Policy that blocks the script, the user presses the button instead.
+        return $this->_pageResponse('', '<form method="post" action="' . Html::encode($this->_sameSiteUrl()) . '">' . $inputs .
+            '<button type="submit">' . Html::encode(Craft::t('app', 'Continue')) . '</button></form>' .
+            '<script>HTMLFormElement.prototype.submit.call(document.forms[0]);</script>');
+    }
+
+    private function _isCrossSiteCallback(): bool
+    {
+        $request = Craft::$app->getRequest();
+
+        // Rely on the browser saying the navigation came from another site, and only repeat it once to rule out loops.
+        return $request->getQueryParam(self::SAME_SITE_PARAM) === null && $request->getHeaders()->get('Sec-Fetch-Site') === 'cross-site';
+    }
+
+    private function _sameSiteUrl(): string
+    {
+        // Append to the raw relative URL so the provider's parameters are repeated unchanged. Two slashes would name a host.
+        $url = '/' . ltrim(Craft::$app->getRequest()->getUrl(), '/');
+
+        return $url . (str_contains($url, '?') ? '&' : '?') . self::SAME_SITE_PARAM . '=1';
+    }
+
+    private function _pageResponse(string $head, string $body): Response
+    {
+        $response = Craft::$app->getResponse();
+        $response->format = Response::FORMAT_RAW;
+        $response->getHeaders()
+            ->set('Content-Type', 'text/html; charset=UTF-8')
+            ->set('Cache-Control', 'no-store')
+            ->set('Referrer-Policy', 'no-referrer');
+
+        $response->content = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex">' . $head .
+            '</head><body>' . $body . '</body></html>';
+
+        return $response;
+    }
 
     private function _isPasswordResetRequired(int $userId): bool
     {

@@ -194,6 +194,8 @@ OAuth transactions expire after 15 minutes, can be claimed once, and are bound t
 
 If a site sets `sameSiteCookieValue` to `Strict`, browsers don’t send Craft’s session cookie with the provider’s redirect back to your callback, so the callback can’t see the signed-in user and the control panel shows the login screen afterwards. Call `reloadCrossSiteCallback()` first in callbacks that need the user’s session. On those sites it returns a small page that reloads the callback from your own site, so the browser includes the session cookie. Otherwise it returns `null` and the callback continues as normal.
 
+Some providers, such as Apple, send the user back with a POST request instead. Browsers leave out Craft’s session cookie for those unless `sameSiteCookieValue` is `None`, so `prepareCallback()` returns a page that posts the same values again from your own site. You don’t need to change anything for this, as long as your callback returns the response from `prepareCallback()`.
+
 If your callback needs values such as a provider handle, pass only those explicit values as the fourth `connect()` argument. `claimCallback()` and `claimAuthorizedCallback()` restore them through Auth’s session helper for compatibility:
 
 ```php
