@@ -371,7 +371,10 @@ trait ProviderTrait
                 $newAccessToken = $this->getRefreshToken($accessToken);
 
                 if ($newAccessToken) {
+                    $previousAccessToken = $token->accessToken;
+
                     Auth::getInstance()->getTokens()->refreshToken($token, $newAccessToken);
+                    $this->_keepRefreshedToken($token, $previousAccessToken);
 
                     return $token;
                 }
@@ -392,7 +395,9 @@ trait ProviderTrait
             // Permanent rejection (revoked, Testing-mode 7-day expiry, rotated, etc.) —
             // drop the stored token so isConnected()-style checks flip and callers reconnect.
             if ($this->_isInvalidGrant($message)) {
-                if ($newToken = $this->_deleteRefusedToken($token, $e)) {
+                if (Craft::$app->getDb()->getTransaction()) {
+                    $this->_deleteRefusedTokenAfterTransaction($token, $e);
+                } elseif ($newToken = $this->_deleteRefusedToken($token, $e)) {
                     return $newToken;
                 }
 
@@ -405,6 +410,41 @@ trait ProviderTrait
         }
 
         return $this->_reloadToken($token);
+    }
+
+    private function _keepRefreshedToken(Token $token, ?string $previousAccessToken): void
+    {
+        $db = Craft::$app->getDb();
+
+        if (!$token->id || !$db->getTransaction()) {
+            return;
+        }
+
+        // Craft saves elements in a transaction. If that's rolled back, so is the new token, but the provider may have
+        // already replaced the old one. Save it again if the old one comes back.
+        $token = clone $token;
+
+        $db->onAfterTransaction(function() use ($token, $previousAccessToken) {
+            // An exception here would hide the error that made the save fail
+            try {
+                $tokens = Auth::getInstance()->getTokens();
+                $storedToken = $tokens->getTokenById($token->id);
+
+                if ($storedToken && $storedToken->accessToken === $previousAccessToken) {
+                    $tokens->saveToken($token);
+                }
+            } catch (Throwable $e) {
+                $this->_redactExceptionMessage($e, $token);
+
+                Auth::error('Unable to keep the refreshed token for “{provider}” (token #{id}): “{message}” {file}:{line}', [
+                    'provider' => get_class($this),
+                    'id' => $token->id,
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                ]);
+            }
+        });
     }
 
     private function _redactExceptionMessage(Throwable $e, ?Token $token): void
@@ -448,6 +488,34 @@ trait ProviderTrait
         $tokens->deleteToken($token);
 
         return null;
+    }
+
+    private function _deleteRefusedTokenAfterTransaction(Token $token, Throwable $e): void
+    {
+        // In a transaction, the stored token can be out of date when it's read, and deleting it can be rolled back
+        $token = clone $token;
+
+        Craft::$app->getDb()->onAfterTransaction(function() use ($token, $e) {
+            // An exception here would hide the error that made the save fail
+            try {
+                // It may have been refused more than once
+                if ($token->id && !Craft::$app->getDb()->useMaster(fn() => Auth::getInstance()->getTokens()->getTokenById($token->id))) {
+                    return;
+                }
+
+                $this->_deleteRefusedToken($token, $e);
+            } catch (Throwable $error) {
+                $this->_redactExceptionMessage($error, $token);
+
+                Auth::error('Unable to delete the refused token for “{provider}” (token #{id}): “{message}” {file}:{line}', [
+                    'provider' => get_class($this),
+                    'id' => $token->id,
+                    'message' => $error->getMessage(),
+                    'file' => $error->getFile(),
+                    'line' => $error->getLine(),
+                ]);
+            }
+        });
     }
 
     private function _isInvalidGrant(string $message): bool

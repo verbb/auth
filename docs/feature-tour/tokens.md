@@ -56,6 +56,8 @@ When a provider permanently rejects a refresh token (commonly Google `invalid_gr
 2. Deletes the stored token
 3. Throws `verbb\auth\exceptions\OAuthTokenRefreshException`
 
+In a database transaction, such as while an element is being saved, the exception is thrown straight away. The event and the delete wait until the transaction ends, so the token can still be read until then.
+
 Plugins should catch that exception (or listen for the event) and ask the user to reconnect. Do not keep treating the integration as connected while a dead refresh token row remains in `auth_oauth_tokens`.
 
 For Google Cloud OAuth apps, refresh tokens issued while the consent screen publishing status is **Testing** expire after **7 days**. Publish the app (or use an Internal Workspace app) and reconnect once so a long-lived refresh token is issued.

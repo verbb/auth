@@ -125,7 +125,7 @@ Event::on(Tokens::class, Tokens::EVENT_AFTER_DELETE_TOKEN, function(TokenEvent $
 ### The `tokenRefreshFailed` Event
 The event that is triggered when the provider permanently rejects a token refresh, such as Google returning `invalid_grant` because the refresh token was revoked or expired.
 
-The event’s `token` property holds the stored token and `exception` holds the error from the provider. Auth deletes the token after this event and throws an `OAuthTokenRefreshException`, so the owner has no stored token until they reconnect. Use the event to prompt the owner to reconnect.
+The event’s `token` property holds the stored token and `exception` holds the error from the provider. Auth deletes the token after this event and throws an `OAuthTokenRefreshException`, so the owner has no stored token until they reconnect. In a database transaction, such as while an element is being saved, the event and the delete wait until the transaction ends. Use the event to prompt the owner to reconnect.
 
 ```php
 use verbb\auth\events\TokenEvent;
