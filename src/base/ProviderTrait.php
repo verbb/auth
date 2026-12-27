@@ -392,21 +392,9 @@ trait ProviderTrait
             // Permanent rejection (revoked, Testing-mode 7-day expiry, rotated, etc.) —
             // drop the stored token so isConnected()-style checks flip and callers reconnect.
             if ($this->_isInvalidGrant($message)) {
-                Auth::error('Token refresh failed with invalid_grant for “{provider}” (token #{id}). The refresh token is no longer valid; deleting stored token so the owner can reconnect.', [
-                    'provider' => get_class($this),
-                    'id' => $token->id,
-                ]);
-
-                $tokens = Auth::getInstance()->getTokens();
-
-                if ($tokens->hasEventHandlers(Tokens::EVENT_TOKEN_REFRESH_FAILED)) {
-                    $tokens->trigger(Tokens::EVENT_TOKEN_REFRESH_FAILED, new TokenEvent([
-                        'token' => $token,
-                        'exception' => $e,
-                    ]));
+                if ($newToken = $this->_deleteRefusedToken($token, $e)) {
+                    return $newToken;
                 }
-
-                $tokens->deleteToken($token);
 
                 throw new OAuthTokenRefreshException(
                     'OAuth refresh token is no longer valid. Reconnect the integration to continue.',
@@ -432,6 +420,34 @@ trait ProviderTrait
         }
 
         ExceptionMessage::redact($e, $secrets);
+    }
+
+    private function _deleteRefusedToken(Token $token, Throwable $e): ?Token
+    {
+        // Another process may have replaced the refresh token while this request was being made, so use that one
+        $storedToken = Craft::$app->getDb()->useMaster(fn() => $this->_reloadToken($token));
+
+        if ($storedToken->refreshToken !== $token->refreshToken) {
+            return $storedToken;
+        }
+
+        Auth::error('Token refresh failed with invalid_grant for “{provider}” (token #{id}). The refresh token is no longer valid; deleting stored token so the owner can reconnect.', [
+            'provider' => get_class($this),
+            'id' => $token->id,
+        ]);
+
+        $tokens = Auth::getInstance()->getTokens();
+
+        if ($tokens->hasEventHandlers(Tokens::EVENT_TOKEN_REFRESH_FAILED)) {
+            $tokens->trigger(Tokens::EVENT_TOKEN_REFRESH_FAILED, new TokenEvent([
+                'token' => $token,
+                'exception' => $e,
+            ]));
+        }
+
+        $tokens->deleteToken($token);
+
+        return null;
     }
 
     private function _isInvalidGrant(string $message): bool

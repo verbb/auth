@@ -152,6 +152,21 @@ namespace {
             return $this->request;
         }
 
+        public function getDb(): object
+        {
+            return new class {
+                public function getTransaction(): ?object
+                {
+                    return null;
+                }
+
+                public function useMaster(callable $callback): mixed
+                {
+                    return $callback($this);
+                }
+            };
+        }
+
         // `UrlHelper::buildQuery()` only reads the general config's `pathParam`.
         public function getConfig(): object
         {
