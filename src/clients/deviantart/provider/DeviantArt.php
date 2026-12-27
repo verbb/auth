@@ -28,6 +28,14 @@ class DeviantArt extends AbstractProvider
         return 'https://www.deviantart.com/api/v1/oauth2/user/whoami';
     }
 
+    /**
+     * DeviantArt requires PKCE for apps registered under OAuth 2.1, and allows it for older ones.
+     */
+    protected function getPkceMethod()
+    {
+        return AbstractProvider::PKCE_METHOD_S256;
+    }
+
     protected function getDefaultScopes(): array
     {
         return ['user'];

@@ -21,6 +21,7 @@
 - Fixed accounts being disconnected when a token was refreshed during a save that then failed.
 - Fixed a new token sometimes being deleted when two requests refresh at once.
 - Fixed an expired token being sent in the URL of the first request after it’s refreshed.
+- Fixed DeviantArt being unable to connect for new apps, which must use PKCE.
 
 ## 2.2.0 - 2026-12-19
 
