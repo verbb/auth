@@ -17,8 +17,12 @@ use craft\helpers\UrlHelper;
 use Closure;
 use Throwable;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\BadResponseException;
 use League\OAuth2\Client\Token\AccessTokenInterface;
 use League\OAuth2\Client\Token\AccessToken as OAuth2Token;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 
 trait ProviderTrait
 {
@@ -146,6 +150,15 @@ trait ProviderTrait
             $token = $this->refreshToken($token);
             $accessToken = $token->getToken();
 
+            // League can't pass on options that control the transfer, such as `timeout`, so they're set on the HTTP client
+            $transferOptions = array_intersect_key($options, array_flip([
+                'allow_redirects', 'cert', 'connect_timeout', 'cookies', 'curl', 'debug', 'decode_content', 'delay',
+                'expect', 'force_ip_resolve', 'on_headers', 'on_stats', 'progress', 'proxy',
+                'read_timeout', 'sink', 'ssl_key', 'stream', 'timeout', 'verify',
+            ]));
+
+            $options = array_diff_key($options, $transferOptions);
+
             // Normalise passing in `form_params`, `json` or `multipart`, like Guzzle normally would
             if ($json = ArrayHelper::remove($options, 'json')) {
                 $options['body'] = Json::encode($json);
@@ -176,7 +189,7 @@ trait ProviderTrait
             // Don't use `getParsedResponse()`, some providers wrap their own exceptions that replace Guzzle `BadResponseException`
             // exceptions which has all the good bits like status codes. Instead, we want that exception thrown to be handled upstream.
             // And of course, so they're properly handled by providers, still call `parseResponse()` and `checkResponse()`.
-            $response = $this->getResponse($request);
+            $response = $transferOptions ? $this->_getResponseWithOptions($request, $transferOptions) : $this->getResponse($request);
             $parsed = $this->parseResponse($response);
 
             $this->checkResponse($response, $parsed);
@@ -220,6 +233,11 @@ trait ProviderTrait
                 return $this->getApiRequest($method, $uri, $token, $originalOptions, false);
             }
 
+            // The error response itself was asked for, and an expired token has been ruled out
+            if (($originalOptions['http_errors'] ?? true) === false && $e instanceof BadResponseException) {
+                return $this->parseResponse($e->getResponse());
+            }
+
             // Otherwise, throw the error as normal to allow plugins upstream to handle it
             throw $e;
         }
@@ -228,6 +246,20 @@ trait ProviderTrait
 
     // Private Methods
     // =========================================================================
+
+    private function _getResponseWithOptions(RequestInterface $request, array $options): ResponseInterface
+    {
+        $httpClient = $this->getHttpClient();
+
+        // Only for this request, as the same client is used to refresh the token
+        $this->setHttpClient(new Client(array_merge($httpClient->getConfig(), $options)));
+
+        try {
+            return $this->getResponse($request);
+        } finally {
+            $this->setHttpClient($httpClient);
+        }
+    }
 
     private function _reloadToken(?Token $token): ?Token
     {
