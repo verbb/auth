@@ -23,6 +23,7 @@
 - Fixed a new token sometimes being deleted when two requests refresh at once.
 - Fixed an expired token being sent in the URL of the first request after it’s refreshed.
 - Fixed GoToWebinar being unable to connect, now that GoTo has moved its login address. Connect existing GoToWebinar accounts again.
+- Fixed SoundCloud being unable to connect, now that SoundCloud requires PKCE and has moved its login address.
 - Fixed DeviantArt being unable to connect for new apps, which must use PKCE.
 
 ## 2.2.0 - 2026-12-19

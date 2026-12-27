@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\soundcloud\provider;
 
 use League\OAuth2\Client\Provider\AbstractProvider;
@@ -8,24 +7,26 @@ use League\OAuth2\Client\Token\AccessToken;
 use League\OAuth2\Client\Token\AccessTokenInterface;
 use verbb\auth\clients\soundcloud\provider\exception\SoundCloudIdentityProviderException;
 use Psr\Http\Message\ResponseInterface;
-use function array_key_exists;
 use UnexpectedValueException;
+
+use function array_key_exists;
 
 class SoundCloud extends AbstractProvider
 {
     public const ACCESS_TOKEN_RESOURCE_OWNER_ID = 'id';
 
     public const BASE_SOUNDCLOUD_URL = 'https://api.soundcloud.com/';
+    public const BASE_SOUNDCLOUD_AUTH_URL = 'https://secure.soundcloud.com/';
     public const RESPONSE_TYPE = 'code';
 
     public function getBaseAuthorizationUrl(): string
     {
-        return self::BASE_SOUNDCLOUD_URL . 'connect';
+        return self::BASE_SOUNDCLOUD_AUTH_URL . 'authorize';
     }
 
     public function getBaseAccessTokenUrl(array $params): string
     {
-        return self::BASE_SOUNDCLOUD_URL . 'oauth2/token';
+        return self::BASE_SOUNDCLOUD_AUTH_URL . 'oauth/token';
     }
 
     public function getResourceOwnerDetailsUrl(AccessToken $token): string
@@ -41,6 +42,14 @@ class SoundCloud extends AbstractProvider
     protected function getAuthorizationHeaders($token = null): array
     {
         return ['Authorization' => 'OAuth ' . $token];
+    }
+
+    /**
+     * SoundCloud requires PKCE for every connection.
+     */
+    protected function getPkceMethod()
+    {
+        return AbstractProvider::PKCE_METHOD_S256;
     }
 
     protected function getDefaultScopes(): array
@@ -89,6 +98,7 @@ class SoundCloud extends AbstractProvider
     {
         $content = (string) $response->getBody();
         $type = $this->getContentType($response);
+
         if (mb_strpos($type, 'urlencoded') !== false || mb_strpos($type, 'text/html') !== false) {
             parse_str($content, $parsed);
 
@@ -112,6 +122,7 @@ class SoundCloud extends AbstractProvider
     protected function prepareAccessTokenResponse(array $result): array
     {
         $result = parent::prepareAccessTokenResponse($result);
+
         if (array_key_exists('expires', $result) && '0' === $result['expires']) {
             // the token never expires. set a very long time expiring token because we need to set it
             $result['expires_in'] = 50 * 31556952;
