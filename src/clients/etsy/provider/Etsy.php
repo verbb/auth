@@ -56,13 +56,22 @@ class Etsy extends AbstractProvider
     public function getDefaultHeaders(): array
     {
         return [
-            'x-api-key' => $this->clientId
+            // Etsy needs the shared secret as well as the keystring
+            'x-api-key' => $this->clientId . ':' . $this->clientSecret,
         ];
     }
 
     protected function getScopeSeparator(): string
     {
         return ' ';
+    }
+
+    /**
+     * Etsy requires PKCE for every connection.
+     */
+    protected function getPkceMethod(): string
+    {
+        return AbstractProvider::PKCE_METHOD_S256;
     }
 
     public function getPreChallenge(): string

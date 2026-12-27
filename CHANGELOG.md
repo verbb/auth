@@ -25,6 +25,7 @@
 - Fixed GoToWebinar being unable to connect, now that GoTo has moved its login address. Connect existing GoToWebinar accounts again.
 - Fixed SoundCloud being unable to connect, now that SoundCloud requires PKCE and has moved its login address.
 - Fixed DeviantArt being unable to connect for new apps, which must use PKCE.
+- Fixed Etsy connections and requests not including the PKCE challenge and shared secret Etsy requires.
 
 ## 2.2.0 - 2026-12-19
 
