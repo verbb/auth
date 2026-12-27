@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.1 - 2026-12-27
 
 ### Changed
 - The default Redirect URI no longer has a `site` parameter on multi-site installs that use headless mode or an empty `cpTrigger`. It changed with the site selected in the control panel, and Microsoft refuses it for apps that allow personal accounts. If you registered a Redirect URI ending in `site=…` with a provider, update it before reconnecting.
