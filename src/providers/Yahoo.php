@@ -18,6 +18,6 @@ class Yahoo extends YahooProvider
 
     public function getBaseApiUrl(?Token $token): ?string
     {
-        return 'https://social.yahooapis.com/v1/';
+        return 'https://api.login.yahoo.com/';
     }
 }

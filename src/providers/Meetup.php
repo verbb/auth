@@ -18,6 +18,6 @@ class Meetup extends MeetupProvider
 
     public function getBaseApiUrl(?Token $token): ?string
     {
-        return 'https://api.meetup.com/2/';
+        return 'https://api.meetup.com/';
     }
 }

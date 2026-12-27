@@ -104,7 +104,7 @@ namespace {
         'Aweber' => [[], 'https://api.aweber.com/1.0/accounts', null],
         'Dribbble' => [[], 'https://api.dribbble.com/v2/accounts', 'https://api.dribbble.com/v2/user'],
         'Marketo' => [['apiDomain' => 'https://123-abc-456.mktorest.com'], 'https://123-abc-456.mktorest.com/accounts', null],
-        'Meetup' => [[], 'https://api.meetup.com/2/accounts', 'https://api.meetup.com/2/member/self'],
+        'Meetup' => [[], 'https://api.meetup.com/accounts', 'https://api.meetup.com/2/member/self'],
         'Microsoft' => [[], 'https://graph.microsoft.com/v1.0/accounts', null],
         'MicrosoftEntra' => [[], 'https://graph.microsoft.com/v1.0/accounts', null],
         'Pinterest' => [[], 'https://api.pinterest.com/v1/accounts', 'https://api.pinterest.com/v1/me/?fields=first_name%2Cid%2Clast_name%2Curl%2Cimage%2Cusername%2Ccreated_at%2Ccounts'],
