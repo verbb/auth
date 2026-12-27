@@ -29,6 +29,7 @@
 - Fixed Dropbox connections expiring after a few hours. Connect existing Dropbox accounts again to apply this.
 - Fixed Square connections expiring after 30 days, as their tokens weren’t refreshed.
 - Fixed WeChat tokens not being refreshed.
+- Fixed Snapchat requests using the wrong API address, and sending the access token in the URL instead of a header.
 
 ## 2.2.0 - 2026-12-19
 

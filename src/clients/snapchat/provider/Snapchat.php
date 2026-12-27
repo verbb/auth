@@ -7,11 +7,13 @@ use verbb\auth\helpers\ProviderError;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
+use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\RequestInterface;
 
 class Snapchat extends AbstractProvider
 {
+    use BearerAuthorizationTrait;
+
     /**
      * @var string Key used in a token response to identify the resource owner.
      */
@@ -85,37 +87,8 @@ class Snapchat extends AbstractProvider
     {
         $url = "https://api.snapchat.com/v1/me/?access_token={$token->getToken()}";
         $url .= "&fields=first_name%2Cid%2Clast_name%2Curl%2Cimage%2Cusername%2Ccreated_at%2Ccounts";
+
         return $url;
-    }
-
-    /**
-     * Returns an authenticated PSR-7 request instance.
-     *
-     * @param  string $method
-     * @param  string $url
-     * @param  AccessToken|string $token
-     * @param  array $options Any of "headers", "body", and "protocolVersion".
-     *
-     * @return RequestInterface
-     */
-    public function getAuthenticatedRequest($method, $url, $token, array $options = []): RequestInterface
-    {
-        $parsedUrl = parse_url($url);
-        $queryString = array();
-
-        if (isset($parsedUrl['query'])) {
-            parse_str($parsedUrl['query'], $queryString);
-        }
-
-        if (!isset($queryString['access_token'])) {
-            $queryString['access_token'] = (string) $token;
-        }
-
-        $url = (new \Uri\Rfc3986\Uri($url))
-            ->withQuery(http_build_query($queryString))
-            ->toRawString();
-
-        return $this->createRequest($method, $url, null, $options);
     }
 
     /**

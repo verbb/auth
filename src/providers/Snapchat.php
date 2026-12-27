@@ -18,13 +18,6 @@ class Snapchat extends SnapchatProvider
 
     public function getBaseApiUrl(?Token $token): ?string
     {
-        return 'https://api.snapchat.com/v1/';
-    }
-
-    public function getApiRequestQueryParams(?Token $token): array
-    {
-        return [
-            'access_token' => (string)($token?->getToken() ?? ''),
-        ];
+        return 'https://adsapi.snapchat.com/v1/';
     }
 }
