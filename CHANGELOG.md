@@ -33,6 +33,7 @@
 - Fixed Meetup and Yahoo requests using the addresses of APIs that have been shut down. Other Yahoo APIs need a full address.
 - Fixed VK requests being sent without the access token.
 - Fixed Weibo requests sending the access token in a form Weibo doesn’t accept.
+- Fixed Heroku requests missing the API version header.
 
 ## 2.2.0 - 2026-12-19
 

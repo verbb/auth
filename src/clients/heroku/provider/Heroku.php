@@ -1,4 +1,5 @@
-<?php namespace verbb\auth\clients\heroku\provider;
+<?php
+namespace verbb\auth\clients\heroku\provider;
 
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
@@ -47,6 +48,20 @@ class Heroku extends AbstractProvider
     }
 
     /**
+     * Heroku requires every API request to ask for a version. A version that's passed with the request is kept.
+     */
+    public function getAuthenticatedRequest($method, $url, $token, array $options = [])
+    {
+        $request = parent::getAuthenticatedRequest($method, $url, $token, $options);
+
+        if ($request->hasHeader('Accept')) {
+            return $request;
+        }
+
+        return $request->withHeader('Accept', 'application/vnd.heroku+json; version=3');
+    }
+
+    /**
      * Get the default scopes used by this provider.
      *
      * This should not be a complete list of all scopes, but the minimum
@@ -81,6 +96,7 @@ class Heroku extends AbstractProvider
     protected function checkResponse(ResponseInterface $response, $data): void
     {
         $statusCode = $response->getStatusCode();
+
         if ($statusCode >= 400) {
             throw new IdentityProviderException(
                 $data['message'] ?? $response->getReasonPhrase(),
