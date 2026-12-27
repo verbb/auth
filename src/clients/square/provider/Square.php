@@ -8,12 +8,10 @@ use League\OAuth2\Client\Grant\GrantFactory;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
-use League\OAuth2\Client\Grant\RefreshToken;
 use League\OAuth2\Client\Grant\Exception\InvalidGrantException;
 use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
-use League\OAuth2\Client\Grant\AbstractGrant;
 
 class Square extends AbstractProvider
 {
@@ -59,8 +57,7 @@ class Square extends AbstractProvider
     /**
      * Get the URL for rewnewing an access token.
      *
-     * Square does not provide normal refresh tokens, and provides token
-     * renewal instead.
+     * Square has retired this in favour of normal refresh tokens.
      *
      * @param  array $params
      * @return string
@@ -84,17 +81,6 @@ class Square extends AbstractProvider
         }
 
         return parent::setGrantFactory($factory);
-    }
-
-    protected function verifyGrant($grant): AbstractGrant
-    {
-        $grant = parent::verifyGrant($grant);
-
-        if ($grant instanceof RefreshToken) {
-            throw new InvalidGrantException('Refresh tokens are not supported by Square');
-        }
-
-        return $grant;
     }
 
     protected function getScopeSeparator(): string
