@@ -1,7 +1,6 @@
 <?php
 
 declare(strict_types=1);
-
 namespace verbb\auth\clients\buddy\provider;
 
 use verbb\auth\clients\buddy\provider\exception\BuddyIdentityProviderException;
@@ -87,6 +86,12 @@ class Buddy extends AbstractProvider
     protected function createResourceOwner(array $response, AccessToken $token): BuddyResourceOwner
     {
         return new BuddyResourceOwner($response);
+    }
+
+    protected function getAuthorizationParameters(array $options): array
+    {
+        // Buddy's docs list this as required
+        return parent::getAuthorizationParameters($options + ['type' => 'web_server']);
     }
 
     protected function getScopeSeparator(): string

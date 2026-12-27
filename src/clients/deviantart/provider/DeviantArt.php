@@ -36,6 +36,12 @@ class DeviantArt extends AbstractProvider
         return AbstractProvider::PKCE_METHOD_S256;
     }
 
+    protected function getDefaultHeaders(): array
+    {
+        // DeviantArt rejects requests that don't accept compression
+        return ['Accept-Encoding' => 'gzip'];
+    }
+
     protected function getDefaultScopes(): array
     {
         return ['user'];

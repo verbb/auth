@@ -20,7 +20,7 @@ class Tumblr extends AbstractProvider
 
     public function getBaseAccessTokenUrl(array $params): string
     {
-        return 'https://www.tumblr.com/oauth2/access_token';
+        return 'https://api.tumblr.com/v2/oauth2/token';
     }
 
     public function getResourceOwnerDetailsUrl(AccessToken $token): string

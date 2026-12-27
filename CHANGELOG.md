@@ -7,6 +7,7 @@
 - A stored token is now deleted when a provider permanently refuses to refresh it. This applies to more providers, including Spotify and Box, so their accounts no longer appear connected when they aren’t.
 - Relative HubSpot endpoints now start from `https://api.hubapi.com`, so ones for `oauth/v1` need that in the path. Relative GitLab endpoints use version 4 of its API.
 - Constant Contact token requests, and Keap (Infusionsoft) token refreshes, now send the client ID and secret in a header, as their docs ask for.
+- Buddy, DeviantArt and Tumblr connections now match their current docs.
 
 ### Fixed
 - Fixed request options such as `timeout` being ignored for OAuth requests.
