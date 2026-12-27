@@ -15,6 +15,7 @@ use craft\helpers\Json;
 use craft\helpers\UrlHelper;
 
 use Closure;
+use Stringable;
 use Throwable;
 
 use GuzzleHttp\Client;
@@ -138,11 +139,18 @@ trait ProviderTrait
             $url = UrlHelper::isAbsoluteUrl($uri) || !$baseUri ? $uri : $baseUri . '/' . ltrim($uri, '/');
             $params = $this->getApiRequestQueryParams($token);
 
-            if ($query = ArrayHelper::remove($options, 'query')) {
+            $query = ArrayHelper::remove($options, 'query');
+
+            // Guzzle also takes the query as a string, which is how a name can be repeated
+            if (is_string($query) || $query instanceof Stringable) {
+                $query = ltrim((string)$query, '?&');
+                [$url, $fragment] = array_pad(explode('#', $url, 2), 2, null);
+                $url .= ($query !== '' ? (str_contains($url, '?') ? '&' : '?') . $query : '') . ($fragment !== null ? "#$fragment" : '');
+            } elseif ($query) {
                 $params = array_merge($params, $query);
             }
 
-            $url = UrlHelper::urlWithParams($url, $params);
+            $url = $this->_addQueryParams($url, $params);
 
             // Check if the token needs to be refreshed. This isn't the most reliable thing for most
             // providers, as it seems in practice the expiry on tokens is largely ignored, or just
@@ -259,6 +267,30 @@ trait ProviderTrait
         } finally {
             $this->setHttpClient($httpClient);
         }
+    }
+
+    /**
+     * Adds params to a URL, replacing any with the same name. The rest of its query string is left as it was written,
+     * because parsing it would lose repeated names and change dots in names to underscores.
+     */
+    private function _addQueryParams(string $url, array $params): string
+    {
+        if (!$params) {
+            return $url;
+        }
+
+        [$url, $fragment] = array_pad(explode('#', $url, 2), 2, null);
+        [$url, $query] = array_pad(explode('?', $url, 2), 2, '');
+
+        $pairs = array_filter(explode('&', $query), function($pair) use ($params) {
+            $name = urldecode(explode('=', $pair, 2)[0]);
+
+            return $pair !== '' && !array_key_exists(explode('[', $name, 2)[0], $params);
+        });
+
+        $pairs[] = UrlHelper::buildQuery($params);
+
+        return $url . '?' . implode('&', array_filter($pairs, fn($pair) => $pair !== '')) . ($fragment !== null ? "#$fragment" : '');
     }
 
     private function _reloadToken(?Token $token): ?Token
