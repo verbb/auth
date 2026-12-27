@@ -1,6 +1,4 @@
 <?php
-
-
 namespace verbb\auth\clients\wechat\provider;
 
 use League\OAuth2\Client\Grant\AbstractGrant;
@@ -76,6 +74,11 @@ class WebProvider extends AbstractProvider
      */
     public function getBaseAccessTokenUrl(array $params): string
     {
+        // WeChat refreshes tokens at a different address
+        if (($params['grant_type'] ?? null) === 'refresh_token') {
+            return 'https://api.weixin.qq.com/sns/oauth2/refresh_token';
+        }
+
         return 'https://api.weixin.qq.com/sns/oauth2/access_token';
     }
 
@@ -98,6 +101,7 @@ class WebProvider extends AbstractProvider
         $request  = $this->getAccessTokenRequest($params);
         $response = $this->getParsedResponse($request);
         $prepared = $this->prepareAccessTokenResponse($response);
+
         return $this->createAccessToken($prepared, $grant);
     }
 

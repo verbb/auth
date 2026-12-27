@@ -28,6 +28,7 @@
 - Fixed Etsy connections and requests not including the PKCE challenge and shared secret Etsy requires.
 - Fixed Dropbox connections expiring after a few hours. Connect existing Dropbox accounts again to apply this.
 - Fixed Square connections expiring after 30 days, as their tokens weren’t refreshed.
+- Fixed WeChat tokens not being refreshed.
 
 ## 2.2.0 - 2026-12-19
 
