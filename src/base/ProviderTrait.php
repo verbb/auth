@@ -134,10 +134,15 @@ trait ProviderTrait
         try {
             // Normalise the URL and query params
             $baseUri = ArrayHelper::remove($options, 'base_uri', $this->getResolvedBaseApiUrl($token));
-            $baseUri = rtrim($baseUri, '/');
 
             // For cases where we want to pass in an absolute URL
-            $url = UrlHelper::isAbsoluteUrl($uri) || !$baseUri ? $uri : $baseUri . '/' . ltrim($uri, '/');
+            if (UrlHelper::isAbsoluteUrl($uri) || !$baseUri) {
+                $url = $uri;
+            } else {
+                // With no endpoint, use the base URL exactly as given, as a slash can make it a different address
+                $url = $uri === '' ? $baseUri : rtrim($baseUri, '/') . '/' . ltrim($uri, '/');
+            }
+
             $params = $this->getApiRequestQueryParams($token);
 
             $query = ArrayHelper::remove($options, 'query');
