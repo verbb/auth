@@ -6,6 +6,7 @@ use verbb\auth\helpers\ProviderError;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
+use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 
 class Infusionsoft extends AbstractProvider
@@ -46,6 +47,19 @@ class Infusionsoft extends AbstractProvider
     protected function createResourceOwner(array $response, AccessToken $token): InfusionsoftResourceOwner
     {
         return new InfusionsoftResourceOwner($response);
+    }
+
+    protected function getAccessTokenRequest(array $params): RequestInterface
+    {
+        if (($params['grant_type'] ?? null) !== 'refresh_token') {
+            return parent::getAccessTokenRequest($params);
+        }
+
+        // Keap takes the ID and secret in the body when connecting, but in a header when refreshing
+        unset($params['client_id'], $params['client_secret']);
+
+        return parent::getAccessTokenRequest($params)
+            ->withHeader('Authorization', 'Basic ' . base64_encode($this->clientId . ':' . $this->clientSecret));
     }
 
     protected function getAuthorizationHeaders($token = null): array

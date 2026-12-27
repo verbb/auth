@@ -3,6 +3,7 @@ namespace verbb\auth\clients\constantcontact\provider;
 
 use verbb\auth\helpers\ProviderError;
 
+use League\OAuth2\Client\OptionProvider\HttpBasicAuthOptionProvider;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
@@ -11,6 +12,14 @@ use Psr\Http\Message\ResponseInterface;
 class ConstantContact extends AbstractProvider
 {
     public const ACCESS_TOKEN_RESOURCE_OWNER_ID = 'id';
+
+    public function __construct(array $options = [], array $collaborators = [])
+    {
+        // Constant Contact takes the ID and secret in a header, and not in the body as well
+        $collaborators['optionProvider'] ??= new HttpBasicAuthOptionProvider();
+
+        parent::__construct($options, $collaborators);
+    }
 
     public function getBaseAuthorizationUrl(): string
     {
