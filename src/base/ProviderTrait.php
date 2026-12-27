@@ -132,6 +132,12 @@ trait ProviderTrait
         $originalOptions = $options;
 
         try {
+            // Check if the token needs to be refreshed. This isn't the most reliable thing for most
+            // providers, as it seems in practice the expiry on tokens is largely ignored, or just
+            // not used. But let's do best practices anyway! Do this first, as the URL can include the token.
+            $token = $this->refreshToken($token);
+            $accessToken = $token->getToken();
+
             // Normalise the URL and query params
             $baseUri = ArrayHelper::remove($options, 'base_uri', $this->getResolvedBaseApiUrl($token));
 
@@ -157,12 +163,6 @@ trait ProviderTrait
             }
 
             $url = $this->_addQueryParams($url, $params);
-
-            // Check if the token needs to be refreshed. This isn't the most reliable thing for most
-            // providers, as it seems in practice the expiry on tokens is largely ignored, or just
-            // not used. But let's do best practices anyway!
-            $token = $this->refreshToken($token);
-            $accessToken = $token->getToken();
 
             // League can't pass on options that control the transfer, such as `timeout`, so they're set on the HTTP client
             $transferOptions = array_intersect_key($options, array_flip([

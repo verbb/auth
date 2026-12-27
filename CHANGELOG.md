@@ -14,6 +14,7 @@
 - Fixed OAuth requests having no body when `json` was an empty array.
 - Fixed a slash being added to the URL when an OAuth request has no endpoint.
 - Fixed being signed out after connecting an account with a provider that sends you back with a POST request, such as Apple, on sites where `userSessionDuration` is `0` or `sameSiteCookieValue` is `Strict`.
+- Fixed an expired token being sent in the URL of the first request after it’s refreshed.
 
 ## 2.2.0 - 2026-12-19
 
