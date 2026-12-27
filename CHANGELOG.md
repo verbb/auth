@@ -26,6 +26,7 @@
 - Fixed SoundCloud being unable to connect, now that SoundCloud requires PKCE and has moved its login address.
 - Fixed DeviantArt being unable to connect for new apps, which must use PKCE.
 - Fixed Etsy connections and requests not including the PKCE challenge and shared secret Etsy requires.
+- Fixed Dropbox connections expiring after a few hours. Connect existing Dropbox accounts again to apply this.
 
 ## 2.2.0 - 2026-12-19
 

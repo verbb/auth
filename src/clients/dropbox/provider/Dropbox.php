@@ -118,7 +118,9 @@ class Dropbox extends AbstractProvider
     public function getAuthorizationUrl(array $options = []): string
     {
         return parent::getAuthorizationUrl(array_merge([
-            'approval_prompt' => []
+            'approval_prompt' => [],
+            // Dropbox only returns a refresh token when offline access is requested
+            'token_access_type' => 'offline',
         ], $options));
     }
 }
