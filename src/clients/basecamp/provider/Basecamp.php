@@ -135,7 +135,7 @@ class Basecamp extends AbstractProvider
         // At the time of initial implementation the possible error payloads returned
         // by Basecamp were not very well documented. This method will need some
         // improvement as the API continues to mature.
-        if ($response->getStatusCode() != 200) {
+        if (intdiv($response->getStatusCode(), 100) !== 2) {
             throw new IdentityProviderException(ProviderError::message($data, 'Unexpected response code'), $response->getStatusCode(), $response);
         }
     }

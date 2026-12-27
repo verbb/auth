@@ -48,7 +48,7 @@ class Meetup extends AbstractProvider
             );
         }
 
-        if ($response->getStatusCode() !== 200) {
+        if (intdiv($response->getStatusCode(), 100) !== 2) {
             throw new IdentityProviderException(
                 ProviderError::message($data, 'Invalid response status'),
                 0,

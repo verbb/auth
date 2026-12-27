@@ -36,6 +36,7 @@
 - Fixed Heroku requests missing the API version header.
 - Fixed Harvest requests sending blank headers and ignoring any that were passed.
 - Fixed Bitbucket, FreshBooks, SoundCloud, Deezer and WeChat requests failing when the response isn’t JSON.
+- Fixed successful Basecamp and Uber requests being treated as errors when the status wasn’t 200.
 
 ## 2.2.0 - 2026-12-19
 

@@ -1,4 +1,5 @@
-<?php namespace verbb\auth\clients\uber\provider;
+<?php
+namespace verbb\auth\clients\uber\provider;
 
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
@@ -91,9 +92,7 @@ class Uber extends AbstractProvider
      */
     protected function checkResponse(ResponseInterface $response, $data): void
     {
-        $acceptableStatuses = [200, 201];
-
-        if (!in_array($response->getStatusCode(), $acceptableStatuses)) {
+        if (intdiv($response->getStatusCode(), 100) !== 2) {
             throw new IdentityProviderException(
                 $data['message'] ?: $response->getReasonPhrase(),
                 $response->getStatusCode(),
