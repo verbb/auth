@@ -68,6 +68,11 @@ class SoundCloud extends AbstractProvider
             throw new SoundCloudIdentityProviderException('Client Error: ' . $response->getReasonPhrase(), $response->getStatusCode(), (string) $response->getBody());
         }
 
+        // Files and empty responses aren't JSON, so there's no error to look for
+        if (!is_array($data)) {
+            return;
+        }
+
         // Skip error checking if we get what we expected
         if (array_key_exists('access_token', $data)) {
             return;

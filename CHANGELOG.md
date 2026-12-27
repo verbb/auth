@@ -35,6 +35,7 @@
 - Fixed Weibo requests sending the access token in a form Weibo doesn’t accept.
 - Fixed Heroku requests missing the API version header.
 - Fixed Harvest requests sending blank headers and ignoring any that were passed.
+- Fixed Bitbucket, FreshBooks, SoundCloud, Deezer and WeChat requests failing when the response isn’t JSON.
 
 ## 2.2.0 - 2026-12-19
 

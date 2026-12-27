@@ -80,6 +80,11 @@ class Bitbucket extends AbstractProvider
      */
     protected function checkResponse(ResponseInterface $response, $data): void
     {
+        // Files and empty responses aren't JSON, so there's no error to look for
+        if (!is_array($data)) {
+            return;
+        }
+
         $errors = [
             'error_description',
             'error.message',

@@ -1,7 +1,6 @@
 <?php
 
 declare(strict_types=1);
-
 namespace verbb\auth\clients\deezer\provider;
 
 use League\OAuth2\Client\Provider\AbstractProvider;
@@ -10,8 +9,9 @@ use League\OAuth2\Client\Token\AccessToken;
 use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use verbb\auth\clients\deezer\provider\exception\DeezerIdentityProviderException;
 use Psr\Http\Message\ResponseInterface;
-use function array_key_exists;
 use UnexpectedValueException;
+
+use function array_key_exists;
 
 class Deezer extends AbstractProvider
 {
@@ -64,6 +64,11 @@ class Deezer extends AbstractProvider
             throw new DeezerIdentityProviderException('Client Error: ' . $response->getReasonPhrase(), $response->getStatusCode(), (string) $response->getBody());
         }
 
+        // Files and empty responses aren't JSON, so there's no error to look for
+        if (!is_array($data)) {
+            return;
+        }
+
         // Skip error checking if we get what we expected
         if (array_key_exists('access_token', $data)) {
             return;
@@ -94,6 +99,7 @@ class Deezer extends AbstractProvider
     {
         $content = (string) $response->getBody();
         $type = $this->getContentType($response);
+
         if (mb_strpos($type, 'urlencoded') !== false || mb_strpos($type, 'text/html') !== false) {
             parse_str($content, $parsed);
 
@@ -117,6 +123,7 @@ class Deezer extends AbstractProvider
     protected function prepareAccessTokenResponse(array $result): array
     {
         $result = parent::prepareAccessTokenResponse($result);
+
         if (array_key_exists('expires', $result) && '0' === $result['expires']) {
             // the token never expires. set a very long time expiring token because we need to set it
             $result['expires_in'] = 50 * 31556952;

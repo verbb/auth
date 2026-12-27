@@ -5,7 +5,6 @@
  * Date: 18-05-29
  * Time: 14:04
  */
-
 namespace verbb\auth\clients\freshbooks\provider;
 
 use GuzzleHttp\RequestOptions;
@@ -19,8 +18,8 @@ use Psr\Http\Message\ResponseInterface;
 
 class FreshBooks extends AbstractProvider
 {
-    use ArrayAccessorTrait,
-        BearerAuthorizationTrait;
+    use ArrayAccessorTrait;
+    use BearerAuthorizationTrait;
 
     /**
      * Returns the base URL for authorizing a client.
@@ -95,6 +94,11 @@ class FreshBooks extends AbstractProvider
      */
     protected function checkResponse(ResponseInterface $response, $data): void
     {
+        // Files and empty responses aren't JSON, so there's no error to look for
+        if (!is_array($data)) {
+            return;
+        }
+
         static $errors = [
             'error'      => 'error_description',
             'error_type' => 'message',
