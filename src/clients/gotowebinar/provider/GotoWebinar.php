@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\gotowebinar\provider;
 
 use League\OAuth2\Client\Token\AccessToken;
@@ -31,6 +30,11 @@ class GotoWebinar extends AbstractProvider
     public string $domain = 'https://api.getgo.com';
 
     /**
+     * The domain for connecting and refreshing, which GoTo moved away from the API's domain.
+     */
+    public string $authDomain = 'https://authentication.logmeininc.com';
+
+    /**
      * Constructs an OAuth 2.0 service provider.
      *
      * @param array $options An array of options to set on this provider.
@@ -50,11 +54,13 @@ class GotoWebinar extends AbstractProvider
         if (empty($collaborators['grantFactory'])) {
             $collaborators['grantFactory'] = new GrantFactory();
         }
+
         $this->setGrantFactory($collaborators['grantFactory']);
 
         if (empty($collaborators['requestFactory'])) {
             $collaborators['requestFactory'] = new RequestFactory();
         }
+
         $this->setRequestFactory($collaborators['requestFactory']);
 
         if (empty($collaborators['httpClient'])) {
@@ -62,13 +68,15 @@ class GotoWebinar extends AbstractProvider
 
             $collaborators['httpClient'] = new HttpClient(
                 array_intersect_key($options, array_flip($client_options))
-                );
+            );
         }
+
         $this->setHttpClient($collaborators['httpClient']);
 
         if (empty($collaborators['optionProvider'])) {
             $collaborators['optionProvider'] = new HttpBasicAuthOptionProvider();
         }
+
         $this->setOptionProvider($collaborators['optionProvider']);
     }
 
@@ -79,7 +87,7 @@ class GotoWebinar extends AbstractProvider
      */
     public function getBaseAuthorizationUrl(): string
     {
-        return $this->domain.'/oauth/v2/authorize';
+        return $this->authDomain.'/oauth/authorize';
     }
 
     /**
@@ -91,7 +99,7 @@ class GotoWebinar extends AbstractProvider
      */
     public function getBaseAccessTokenUrl(array $params): string
     {
-        return $this->domain.'/oauth/v2/token';
+        return $this->authDomain.'/oauth/token';
     }
 
     /**
@@ -124,7 +132,7 @@ class GotoWebinar extends AbstractProvider
      *
      * @throws IdentityProviderException
      * @param  ResponseInterface $response
-     * @param  array $data 
+     * @param  array $data
      *      Parsed response data
      * @return void
      */
