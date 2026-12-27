@@ -36,7 +36,8 @@ class RedirectUri
         }
 
         if ($generalConfig->headlessMode || ($useCpUrlWhenDetached && !$generalConfig->cpTrigger)) {
-            return UrlHelper::cpUrl($path, null, null, $siteId);
+            // Craft adds the site that's selected in the control panel, but providers only accept the exact address they were given
+            return UrlHelper::removeParam(UrlHelper::cpUrl($path), 'site');
         }
 
         return UrlHelper::siteUrl($path, null, null, $siteId);
