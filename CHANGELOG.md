@@ -6,6 +6,7 @@
 - The default Redirect URI no longer has a `site` parameter on multi-site installs that use headless mode or an empty `cpTrigger`. It changed with the site selected in the control panel, and Microsoft refuses it for apps that allow personal accounts. If you registered a Redirect URI ending in `site=…` with a provider, update it before reconnecting.
 
 ### Fixed
+- Fixed requests failing when `config/guzzle.php` has `curl` options.
 - Fixed being signed out after connecting an account with a provider that sends you back with a POST request, such as Apple, on sites where `userSessionDuration` is `0` or `sameSiteCookieValue` is `Strict`.
 
 ## 2.2.0 - 2026-12-19

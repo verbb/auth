@@ -351,8 +351,9 @@ trait OAuthProviderTrait
         $oauthProvider = $this->getOAuthProvider();
         $token = $this->getToken();
 
-        // Combine the provider and Craft's Guzzle clients. We can't alter Guzzle config after the fact
-        $config = ArrayHelper::merge($oauthProvider->getHttpClient()->getConfig(), $this->_getGuzzleConfig());
+        // Combine the provider and Craft's Guzzle clients. We can't alter Guzzle config after the fact.
+        // This repeats for every request, so replace values, as merging would renumber `curl` options each time.
+        $config = array_replace_recursive($oauthProvider->getHttpClient()->getConfig(), $this->_getGuzzleConfig());
 
         // Allow implementers to override the `baseApiUrl` for a provider for convenience
         if ($baseUrl = $this->getBaseApiUrl($token)) {

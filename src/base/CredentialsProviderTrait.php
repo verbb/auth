@@ -46,8 +46,9 @@ trait CredentialsProviderTrait
                 $config['base_uri'] .= '/';
             }
 
-            // Guzzle doesn't support modifying config, so create again
-            $credentialsProvider = Craft::createGuzzleClient($config);
+            // Don't use Craft's helper here. The config already includes `config/guzzle.php`, and merging that again
+            // would corrupt its `curl` options.
+            $credentialsProvider = new Client($config);
         }
 
         return $credentialsProvider->request($method, $uri, $options);
