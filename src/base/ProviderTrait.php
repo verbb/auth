@@ -168,15 +168,24 @@ trait ProviderTrait
 
             $options = array_diff_key($options, $transferOptions);
 
-            // Normalise passing in `form_params`, `json` or `multipart`, like Guzzle normally would
+            // Normalise passing in `form_params`, `json` or `multipart`, like Guzzle normally would. For the first
+            // two, that includes keeping a `Content-Type` that's already set, as some APIs have their own type of JSON.
+            $hasContentType = in_array('content-type', array_map('strtolower', array_keys($options['headers'] ?? [])), true);
+
             if ($json = ArrayHelper::remove($options, 'json')) {
                 $options['body'] = Json::encode($json);
-                $options['headers']['Content-Type'] = 'application/json';
+
+                if (!$hasContentType) {
+                    $options['headers']['Content-Type'] = 'application/json';
+                }
             }
 
             if ($formParams = ArrayHelper::remove($options, 'form_params')) {
                 $options['body'] = http_build_query($formParams, '', '&');
-                $options['headers']['Content-Type'] = 'application/x-www-form-urlencoded';
+
+                if (!$hasContentType) {
+                    $options['headers']['Content-Type'] = 'application/x-www-form-urlencoded';
+                }
             }
 
             if ($multipart = ArrayHelper::remove($options, 'multipart')) {
