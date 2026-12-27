@@ -115,6 +115,14 @@ class Weibo extends AbstractProvider
     }
 
     /**
+     * Weibo doesn't use the usual `Bearer` header.
+     */
+    protected function getAuthorizationHeaders($token = null)
+    {
+        return ['Authorization' => 'OAuth2 ' . $token];
+    }
+
+    /**
      * Get the default scopes used by this provider.
      *
      * This should not be a complete list of all scopes, but the minimum
