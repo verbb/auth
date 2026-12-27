@@ -37,8 +37,8 @@ class Pipedrive extends AbstractProvider
     {
         if (isset($data['error'])) {
             throw new PipedriveIdentityProviderException(
-                $data['error_description'] ?: $response->getReasonPhrase(),
-                $data['status_code'] ?: $response->getStatusCode(),
+                ($data['error_description'] ?? null) ?: $response->getReasonPhrase(),
+                ($data['status_code'] ?? null) ?: $response->getStatusCode(),
                 $response
             );
         }

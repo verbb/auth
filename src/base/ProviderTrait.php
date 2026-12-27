@@ -394,7 +394,7 @@ trait ProviderTrait
 
             // Permanent rejection (revoked, Testing-mode 7-day expiry, rotated, etc.) —
             // drop the stored token so isConnected()-style checks flip and callers reconnect.
-            if ($this->_isInvalidGrant($message)) {
+            if ($this->_isInvalidGrant($message) || $this->_hasInvalidGrantCode($e)) {
                 if (Craft::$app->getDb()->getTransaction()) {
                     $this->_deleteRefusedTokenAfterTransaction($token, $e);
                 } elseif ($newToken = $this->_deleteRefusedToken($token, $e)) {
@@ -516,6 +516,23 @@ trait ProviderTrait
                 ]);
             }
         });
+    }
+
+    private function _hasInvalidGrantCode(Throwable $e): bool
+    {
+        // Some providers' messages only have the description
+        $body = method_exists($e, 'getResponseBody') ? $e->getResponseBody() : null;
+
+        if ($body instanceof ResponseInterface) {
+            $body = (string)$body->getBody();
+        }
+
+        if (is_string($body)) {
+            $body = Json::decodeIfJson($body);
+        }
+
+        // Heroku has the code in `id`, and SoundCloud in `message`
+        return is_array($body) && in_array('invalid_grant', [$body['error'] ?? null, $body['id'] ?? null, $body['message'] ?? null], true);
     }
 
     private function _isInvalidGrant(string $message): bool

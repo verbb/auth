@@ -56,6 +56,6 @@ final class GitLabIdentityProviderException extends IdentityProviderException
      */
     protected static function fromResponse(ResponseInterface $response, ?string $message = null): IdentityProviderException
     {
-        return new self($message, $response->getStatusCode(), $response->getBody()->getContents());
+        return new self($message, $response->getStatusCode(), (string)$response->getBody());
     }
 }
