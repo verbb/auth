@@ -172,7 +172,8 @@ trait ProviderTrait
             // two, that includes keeping a `Content-Type` that's already set, as some APIs have their own type of JSON.
             $hasContentType = in_array('content-type', array_map('strtolower', array_keys($options['headers'] ?? [])), true);
 
-            if ($json = ArrayHelper::remove($options, 'json')) {
+            if (isset($options['json'])) {
+                $json = ArrayHelper::remove($options, 'json');
                 $options['body'] = Json::encode($json);
 
                 if (!$hasContentType) {

@@ -11,6 +11,7 @@
 - Fixed OAuth requests dropping repeated query params, renaming ones with dots, and failing when `query` is a string.
 - Fixed the `multipart` option failing for OAuth requests when given as an array.
 - Fixed OAuth requests replacing a `Content-Type` header passed with `json` or `form_params`.
+- Fixed OAuth requests having no body when `json` was an empty array.
 - Fixed being signed out after connecting an account with a provider that sends you back with a POST request, such as Apple, on sites where `userSessionDuration` is `0` or `sameSiteCookieValue` is `Strict`.
 
 ## 2.2.0 - 2026-12-19
