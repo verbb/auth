@@ -108,7 +108,7 @@ namespace {
     $bearerProviders = [
         [Drip::class, [], 'https://api.getdrip.com/v2/items'],
         [LiveChat::class, [], 'https://api.livechatinc.com/items'],
-        [HubSpot::class, [], 'https://api.hubapi.com/oauth/v1/items'],
+        [HubSpot::class, [], 'https://api.hubapi.com/items'],
         [Vend::class, ['storeName' => 'example'], 'https://example.vendhq.com/items'],
         [Foursquare::class, [], 'https://api.foursquare.com/v2/items'],
     ];

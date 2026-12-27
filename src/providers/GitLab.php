@@ -18,6 +18,6 @@ class GitLab extends GitLabProvider
 
     public function getBaseApiUrl(?Token $token): ?string
     {
-        return 'https://gitlab.com/api/v3/';
+        return $this->domain . '/api/v4';
     }
 }

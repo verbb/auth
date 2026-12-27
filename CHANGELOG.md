@@ -5,6 +5,7 @@
 ### Changed
 - The default Redirect URI no longer has a `site` parameter on multi-site installs that use headless mode or an empty `cpTrigger`. It changed with the site selected in the control panel, and Microsoft refuses it for apps that allow personal accounts. If you registered a Redirect URI ending in `site=…` with a provider, update it before reconnecting.
 - A stored token is now deleted when a provider permanently refuses to refresh it. This applies to more providers, including Spotify and Box, so their accounts no longer appear connected when they aren’t.
+- Relative HubSpot endpoints now start from `https://api.hubapi.com`, so ones for `oauth/v1` need that in the path. Relative GitLab endpoints use version 4 of its API.
 
 ### Fixed
 - Fixed request options such as `timeout` being ignored for OAuth requests.
