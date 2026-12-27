@@ -77,9 +77,10 @@ class Harvest extends AbstractProvider
      */
     protected function getDefaultHeaders($token = null): array
     {
-
-        return ['Harvest-Account-Id' => $this->accountId,
-                'User-Agent'         => $this->userAgent ];
+        return array_filter([
+            'Harvest-Account-Id' => $this->accountId,
+            'User-Agent' => $this->userAgent,
+        ]);
     }
     /**
      * Check a provider response for errors.
@@ -125,8 +126,18 @@ class Harvest extends AbstractProvider
      */
     public function getAuthenticatedRequest($method, $url, $token, array $options = []): RequestInterface
     {
-        $options['headers'] = array('Content-Type' => 'application/json','Accept' => 'application/json');
+        $headers = $options['headers'] ?? [];
+        unset($options['headers']);
 
-        return $this->createRequest($method, $url, $token, $options);
+        $request = $this->createRequest($method, $url, $token, $options)
+            ->withHeader('Content-Type', 'application/json')
+            ->withHeader('Accept', 'application/json');
+
+        // Set the given headers last, so they replace the defaults instead of being sent along with them
+        foreach ($headers as $name => $value) {
+            $request = $request->withHeader($name, $value);
+        }
+
+        return $request;
     }
 }

@@ -34,6 +34,7 @@
 - Fixed VK requests being sent without the access token.
 - Fixed Weibo requests sending the access token in a form Weibo doesn’t accept.
 - Fixed Heroku requests missing the API version header.
+- Fixed Harvest requests sending blank headers and ignoring any that were passed.
 
 ## 2.2.0 - 2026-12-19
 
