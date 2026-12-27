@@ -20,6 +20,7 @@ use Throwable;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\BadResponseException;
+use GuzzleHttp\Psr7\MultipartStream;
 use League\OAuth2\Client\Token\AccessTokenInterface;
 use League\OAuth2\Client\Token\AccessToken as OAuth2Token;
 use Psr\Http\Message\RequestInterface;
@@ -179,8 +180,18 @@ trait ProviderTrait
             }
 
             if ($multipart = ArrayHelper::remove($options, 'multipart')) {
-                $options['body'] =  $multipart;
                 $boundary = ArrayHelper::remove($options, 'boundary');
+
+                // Like Guzzle, accept a list of parts as well as an already-built stream and its boundary
+                if (is_array($multipart)) {
+                    $multipart = new MultipartStream($multipart, $boundary);
+                }
+
+                if ($multipart instanceof MultipartStream) {
+                    $boundary = $multipart->getBoundary();
+                }
+
+                $options['body'] = $multipart;
                 $options['headers']['Content-Type'] = 'multipart/form-data; boundary=' . $boundary;
             }
 
