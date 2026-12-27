@@ -6,6 +6,7 @@ use verbb\auth\base\OAuthProviderInterface;
 use verbb\auth\events\AccessTokenEvent;
 use verbb\auth\events\AuthorizationUrlEvent;
 use verbb\auth\helpers\ExceptionMessage;
+use verbb\auth\helpers\Session;
 use verbb\auth\models\Token;
 
 use Craft;
@@ -36,6 +37,10 @@ class OAuth extends Component
 
     public function connect(string $ownerHandle, OAuthProviderInterface $provider, string|int|null $reference = null, array $context = []): Response
     {
+        // Values left from an earlier connection would be sent to a provider that didn't make them
+        Session::remove('pkceCode');
+        Session::remove('pkceVerifier');
+
         // Get the OAuth Authorization URL, depending on OAuth version
         $authUrl = $provider->getAuthorizationUrl();
 
