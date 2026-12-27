@@ -31,6 +31,7 @@
 - Fixed WeChat tokens not being refreshed.
 - Fixed Snapchat requests using the wrong API address, and sending the access token in the URL instead of a header.
 - Fixed Meetup and Yahoo requests using the addresses of APIs that have been shut down. Other Yahoo APIs need a full address.
+- Fixed VK requests being sent without the access token.
 
 ## 2.2.0 - 2026-12-19
 

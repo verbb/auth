@@ -20,4 +20,11 @@ class Vkontakte extends VkontakteProvider
     {
         return $this->baseUri;
     }
+
+    public function getApiRequestQueryParams(?Token $token): array
+    {
+        return [
+            'access_token' => (string)($token?->getToken() ?? ''),
+        ];
+    }
 }
