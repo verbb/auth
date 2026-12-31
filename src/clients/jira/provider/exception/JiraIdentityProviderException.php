@@ -48,7 +48,7 @@ class JiraIdentityProviderException extends IdentityProviderException
      *
      * @return IdentityProviderException
      */
-    protected static function fromResponse(ResponseInterface $response, string $message = null): IdentityProviderException
+    protected static function fromResponse(ResponseInterface $response, ?string $message = null): IdentityProviderException
     {
         return new static($message, $response->getStatusCode(), (string) $response->getBody());
     }

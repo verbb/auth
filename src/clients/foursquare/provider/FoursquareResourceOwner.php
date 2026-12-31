@@ -1,4 +1,5 @@
-<?php namespace verbb\auth\clients\foursquare\provider;
+<?php
+namespace verbb\auth\clients\foursquare\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
 
@@ -79,7 +80,7 @@ class FoursquareResourceOwner implements ResourceOwnerInterface
      *
      * @return mixed
      */
-    protected function getResponseData(string $path, string $default = null): mixed
+    protected function getResponseData(string $path, ?string $default = null): mixed
     {
         $array = $this->response;
 

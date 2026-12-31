@@ -19,8 +19,7 @@ use League\OAuth2\Client\Provider\AbstractProvider as OAuth2Provider;
 use League\OAuth2\Client\Token\AccessToken as OAuth2Token;
 
 use GuzzleHttp\Client;
-
-use function GuzzleHttp\default_user_agent;
+use GuzzleHttp\Utils;
 
 trait OAuthProviderTrait
 {
@@ -372,7 +371,7 @@ trait OAuthProviderTrait
         // Set the Craft header by default.
         $defaultConfig = [
             'headers' => [
-                'User-Agent' => 'Craft/' . Craft::$app->getVersion() . ' ' . default_user_agent(),
+                'User-Agent' => 'Craft/' . Craft::$app->getVersion() . ' ' . Utils::defaultUserAgent(),
             ],
         ];
 

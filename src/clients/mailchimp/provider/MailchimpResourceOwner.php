@@ -1,5 +1,4 @@
-<?php 
-
+<?php
 namespace verbb\auth\clients\mailchimp\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
@@ -84,7 +83,7 @@ class MailchimpResourceOwner implements ResourceOwnerInterface
      *
      * @return mixed
      */
-    protected function getResponseData(string $path, string $default = null): mixed
+    protected function getResponseData(string $path, ?string $default = null): mixed
     {
         return $this->getValueByKey($this->response, $path, $default);
     }

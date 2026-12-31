@@ -58,7 +58,7 @@ class GotoWebinarProviderException extends IdentityProviderException
      *
      * @return GotoWebinarProviderException
      */
-    protected static function fromResponse(ResponseInterface $response, string $message = null): GotoWebinarProviderException
+    protected static function fromResponse(ResponseInterface $response, ?string $message = null): GotoWebinarProviderException
     {
         return new static($message, $response->getStatusCode(), (string) $response->getBody());
     }
@@ -76,7 +76,9 @@ class GotoWebinarProviderException extends IdentityProviderException
         foreach ($headers as $header => $content) {
             $response = $response->withHeader($header, $content);
         }
+
         $response->getBody()->write($this->response);
+
         return $response->withStatus($this->getHttpStatusCode());
     }
 

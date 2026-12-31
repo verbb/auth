@@ -58,7 +58,7 @@ class GumroadIdentityProviderException extends IdentityProviderException
      * @param string|null $message        Parsed message
      * @return IdentityProviderException
      */
-    protected static function fromResponse(ResponseInterface $response, string $message = null): IdentityProviderException
+    protected static function fromResponse(ResponseInterface $response, ?string $message = null): IdentityProviderException
     {
         return new static($message, $response->getStatusCode(), (string) $response->getBody());
     }

@@ -1,9 +1,10 @@
 <?php
-
 namespace verbb\auth\clients\tumblr\provider;
 
+use AllowDynamicProperties;
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
 
+#[AllowDynamicProperties]
 class TumblrUser implements ResourceOwnerInterface
 {
     /**

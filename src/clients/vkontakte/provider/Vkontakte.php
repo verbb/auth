@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\vkontakte\provider;
 
 use League\OAuth2\Client\Provider\AbstractProvider;
@@ -137,6 +136,7 @@ class Vkontakte extends AbstractProvider
             'lang'         => $this->language
         ];
         $query  = $this->buildQueryString($params);
+
         return "$this->baseUri/users.get?$query";
     }
     protected function getDefaultScopes(): array
@@ -168,6 +168,7 @@ class Vkontakte extends AbstractProvider
         if ('application/json' != $contentType) {
             throw new IdentityProviderException($message, $responseCode, $data);
         }
+
         if ($error) {
             throw new IdentityProviderException($errorMessage, $errorCode, $data);
         }
@@ -176,12 +177,15 @@ class Vkontakte extends AbstractProvider
     {
         $response   = reset($response['response']);
         $additional = $token->getValues();
+
         if (!empty($additional['email'])) {
             $response['email'] = $additional['email'];
         }
+
         if (!empty($response['uid']) && 4 === floor($this->version)) {
             $response['id'] = $response['uid'];
         }
+
         if (!empty($additional['user_id'])) {
             $response['id'] = $additional['user_id'];
         }
@@ -198,7 +202,7 @@ class Vkontakte extends AbstractProvider
      *
      * @return User[]
      */
-    public function usersGet(array $ids = [], AccessToken $token = null, array $params = []): array
+    public function usersGet(array $ids = [], ?AccessToken $token = null, array $params = []): array
     {
         if (empty($ids) && !$token) {
             throw new InvalidArgumentException('Some of parameters usersIds OR access_token are required');
@@ -217,7 +221,7 @@ class Vkontakte extends AbstractProvider
 
         $response   = $this->getResponse($this->createRequest(static::METHOD_GET, $url, $token, []))['response'];
         $users      = !empty($response['items']) ? $response['items'] : $response;
-        $array2user = function ($userData) {
+        $array2user = function($userData) {
             return new User($userData);
         };
 
@@ -232,7 +236,7 @@ class Vkontakte extends AbstractProvider
      *
      * @return User[]
      */
-    public function friendsGet(int $userId, AccessToken $token = null, array $params = []): array
+    public function friendsGet(int $userId, ?AccessToken $token = null, array $params = []): array
     {
         $default = [
             'user_id'      => $userId,
@@ -247,7 +251,7 @@ class Vkontakte extends AbstractProvider
 
         $response     = $this->getResponse($this->createRequest(static::METHOD_GET, $url, $token, []))['response'];
         $friends      = !empty($response['items']) ? $response['items'] : $response;
-        $array2friend = function ($friendData) {
+        $array2friend = function($friendData) {
             if (is_numeric($friendData)) {
                 $friendData = ['id' => $friendData];
             }

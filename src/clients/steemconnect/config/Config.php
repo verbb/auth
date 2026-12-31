@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\steemconnect\config;
 
 use Illuminate\Support\Arr;
@@ -166,7 +165,7 @@ class Config
      *
      * @return Config
      */
-    public function setScopes(array $scopes = []) : self
+    public function setScopes(array $scopes = []): self
     {
         $this->scopes = $scopes;
 
@@ -178,7 +177,7 @@ class Config
      *
      * @return string
      */
-    public function getBaseUrl() : string
+    public function getBaseUrl(): string
     {
         return $this->baseUrl;
     }
@@ -190,7 +189,7 @@ class Config
      *
      * @return $this
      */
-    public function setBaseUrl(string $baseUrl) : self
+    public function setBaseUrl(string $baseUrl): self
     {
         $this->baseUrl = $baseUrl;
 
@@ -309,7 +308,7 @@ class Config
      *
      * @return string
      */
-    public function buildUrl(string $endpoint = null) : string
+    public function buildUrl(?string $endpoint = null): string
     {
         if (Arr::has($this->endpoints, $endpoint)) {
             $endpoint = $this->getEndpoint($endpoint);
@@ -325,7 +324,7 @@ class Config
      *
      * @return string URI / Endpoint on SC2 API.
      */
-    protected function getEndpoint(string $resourceKey) : string
+    protected function getEndpoint(string $resourceKey): string
     {
         return array_get($this->endpoints, $resourceKey, '');
     }
@@ -338,7 +337,7 @@ class Config
      *
      * @return string URI / Endpoint on SC2 API.
      */
-    protected function setEndpoint(string $resourceKey, string $uri) : string
+    protected function setEndpoint(string $resourceKey, string $uri): string
     {
         return (bool) array_set($this->endpoints, $resourceKey, $uri);
     }

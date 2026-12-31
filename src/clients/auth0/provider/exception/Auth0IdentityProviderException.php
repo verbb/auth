@@ -11,7 +11,7 @@ class Auth0IdentityProviderException extends IdentityProviderException
      * @param string|null $message
      * @return IdentityProviderException
      */
-    public static function fromResponse(ResponseInterface $response, string $message = null): IdentityProviderException
+    public static function fromResponse(ResponseInterface $response, ?string $message = null): IdentityProviderException
     {
         return new static($message, $response->getStatusCode(), (string) $response->getBody());
     }

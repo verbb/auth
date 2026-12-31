@@ -125,6 +125,7 @@ class Apple extends AbstractProvider
         if (str_contains($options['scope'], 'name') || str_contains($options['scope'], 'email')) {
             $options['response_mode'] = 'form_post';
         }
+
         return $options;
     }
 
@@ -267,7 +268,7 @@ class Apple extends AbstractProvider
      * @param string|null $tokenTypeHint
      * @return RequestInterface
      */
-    public function revokeAccessToken(string $token, string $tokenTypeHint = null): RequestInterface
+    public function revokeAccessToken(string $token, ?string $tokenTypeHint = null): RequestInterface
     {
         $configuration = $this->getConfiguration();
         $time = new DateTimeImmutable();
@@ -305,6 +306,7 @@ class Apple extends AbstractProvider
         } else {
             $options = $this->getAccessTokenOptions($params);
         }
+
         $request = $this->getRequest($method, $url, $options);
 
         return $this->getParsedResponse($request);

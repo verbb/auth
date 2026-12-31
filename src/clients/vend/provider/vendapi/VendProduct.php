@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\vend\provider\vendapi;
 
 class VendProduct extends VendObject
@@ -21,29 +20,32 @@ class VendProduct extends VendObject
      * @param string|null $outlet
      * @return int
      */
-    public function getInventory(string $outlet = null): int
+    public function getInventory(?string $outlet = null): int
     {
         $total = 0;
+
         if (!isset($this->vendObjectProperties['inventory']) || !is_array($this->vendObjectProperties['inventory'])) {
             return $total;
         }
+
         foreach ($this->vendObjectProperties['inventory'] as $o) {
             if ($o->outlet_name == $outlet) {
                 return $o->count;
             }
+
             $total += $o->count;
         }
 
         return $total;
     }
-    
+
     /**
      * set the inventory at $outlet to $count .. default outlet is the first found
      *
      * @param int $count
      * @param string|null $outlet
      */
-    public function setInventory(int $count, string $outlet = null): void
+    public function setInventory(int $count, ?string $outlet = null): void
     {
         foreach ($this->vendObjectProperties['inventory'] as $k => $o) {
             if ($o->outlet_name == $outlet || $outlet === null) {
@@ -52,10 +54,12 @@ class VendProduct extends VendObject
                 return;
             }
         }
+
         $this->vendObjectProperties['inventory'] = array(
             array(
                 "outlet_name" => (
-                    $outlet ?: ($this->vend ? $this->vend->default_outlet : 'Main Outlet')),
+                    $outlet ?: ($this->vend ? $this->vend->default_outlet : 'Main Outlet')
+                ),
                 "count" => $count,
             ),
         );

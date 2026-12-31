@@ -52,7 +52,7 @@ class GitLabResourceOwner implements ResourceOwnerInterface
      *
      * @infection-ignore-all
      */
-    public function getApiClient(Builder $builder = null): Client
+    public function getApiClient(?Builder $builder = null): Client
     {
         if (!class_exists('\\GitLab\\Client')) {
             throw new LogicException(__METHOD__ . ' requires package m4tthumphrey/php-gitlab-api to be installed and autoloaded'); // @codeCoverageIgnore

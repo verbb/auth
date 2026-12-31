@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\mixer\provider\exception;
 
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
@@ -19,7 +18,7 @@ class MixerIdentityProviderException extends IdentityProviderException
      * @return IdentityProviderException
      * @throws \Morgann\OAuth2\Client\Mixer\Provider\Exception\MixerIdentityProviderException
      */
-    public static function fromResponse(ResponseInterface $response, string $message = null): IdentityProviderException
+    public static function fromResponse(ResponseInterface $response, ?string $message = null): IdentityProviderException
     {
         throw new static($message, $response->getStatusCode(), (string) $response->getBody());
     }

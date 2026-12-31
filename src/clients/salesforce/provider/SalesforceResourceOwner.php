@@ -1,4 +1,5 @@
-<?php namespace verbb\auth\clients\salesforce\provider;
+<?php
+namespace verbb\auth\clients\salesforce\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
 
@@ -89,7 +90,7 @@ class SalesforceResourceOwner implements ResourceOwnerInterface
      *
      * @return mixed
      */
-    protected function getResponseData(string $path, string $default = null): mixed
+    protected function getResponseData(string $path, ?string $default = null): mixed
     {
         $array = $this->response;
 

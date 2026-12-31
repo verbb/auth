@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\steemconnect\provider;
 
 use League\OAuth2\Client\Provider\AbstractProvider;
@@ -42,7 +41,7 @@ class Provider extends AbstractProvider
      */
     protected string $responseCode = '';
 
-    public function getDefaultScopes() : array
+    public function getDefaultScopes(): array
     {
         return $this->config->getScopes();
     }
@@ -118,7 +117,7 @@ class Provider extends AbstractProvider
      *
      * @return AccessToken|null
      */
-    public function parseReturn(string $code = null): ?AccessToken
+    public function parseReturn(?string $code = null): ?AccessToken
     {
         // if no code was passed, request code will be detected, if any.
         $code = $code ?: Request::current()->query->get('code', null);
@@ -190,7 +189,7 @@ class Provider extends AbstractProvider
      *
      * @return null|string
      */
-    public function encodeToken(AccessToken $token) : ?string
+    public function encodeToken(AccessToken $token): ?string
     {
         return json_encode($token);
     }
@@ -202,7 +201,7 @@ class Provider extends AbstractProvider
      *
      * @return AccessToken|null
      */
-    public function decodeToken(string $tokenJson) : ?AccessToken
+    public function decodeToken(string $tokenJson): ?AccessToken
     {
         // decode the json into an array.
         $tokenData = json_decode($tokenJson, true);

@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\auth\clients\vend\provider\vendapi;
 
 use Exception;
@@ -93,6 +92,7 @@ class VendAPI
     public function updateCustomer(object $customer): VendCustomer
     {
         $result = $this->apiRequest('/api/customers', $customer);
+
         return new VendCustomer($result->customer, $this);
     }
 
@@ -115,6 +115,7 @@ class VendAPI
     public function getWebhook(string $id): VendWebhook
     {
         $result = $this->getWebhooks(array('id' => $id));
+
         return isset($result[0]) ? $result[0] : new VendWebhook(null, $this);
     }
 
@@ -127,6 +128,7 @@ class VendAPI
     public function getWebhooks(array $options = array()): array
     {
         $path = '';
+
         if (count($options)) {
             foreach ($options as $k => $v) {
                 $v = urlencode($v); // ensure values with spaces etc are encoded properly
@@ -158,6 +160,7 @@ class VendAPI
     public function getOutlets(array $options = array()): array
     {
         $path = '';
+
         if (count($options)) {
             foreach ($options as $k => $v) {
                 $path .= '/' . $k . '/' . $v;
@@ -174,6 +177,7 @@ class VendAPI
     public function getCustomers(array $options = array()): array
     {
         $path = '';
+
         if (count($options)) {
             foreach ($options as $k => $v) {
                 $path .= '/' . $k . '/' . $v;
@@ -192,6 +196,7 @@ class VendAPI
     public function getProducts(array $options = array()): array
     {
         $path = '';
+
         if (count($options)) {
             foreach ($options as $k => $v) {
                 $path .= '/' . $k . '/' . $v;
@@ -211,6 +216,7 @@ class VendAPI
     public function getRegister(string $id): VendSale
     {
         $result = $this->getRegisters(array('id' => $id));
+
         return isset($result[0]) ? $result[0] : new VendSale(null, $this);
     }
 
@@ -223,6 +229,7 @@ class VendAPI
     public function getRegisters(array $options = array()): array
     {
         $path = '';
+
         if (count($options)) {
             foreach ($options as $k => $v) {
                 $v = urlencode($v); // ensure values with spaces etc are encoded properly
@@ -242,6 +249,7 @@ class VendAPI
     public function getSales(array $options = array()): array
     {
         $path = '';
+
         if (count($options)) {
             foreach ($options as $k => $v) {
                 $v = urlencode($v); // ensure values with spaces etc are encoded properly
@@ -262,6 +270,7 @@ class VendAPI
     public function getProduct(string $id): VendProduct
     {
         $result = $this->getProducts(array('id' => $id));
+
         return isset($result[0]) ? $result[0] : new VendProduct(null, $this);
     }
 
@@ -275,6 +284,7 @@ class VendAPI
     public function getCustomer(string $id): VendCustomer
     {
         $result = $this->getCustomers(array('id' => $id));
+
         return isset($result[0]) ? $result[0] : new VendCustomer(null, $this);
     }
 
@@ -289,6 +299,7 @@ class VendAPI
     public function getSale(string $id): VendSale
     {
         $result = $this->apiGetSales('/' . $id);
+
         return isset($result[0]) ? $result[0] : new VendSale(null, $this);
     }
 
@@ -329,10 +340,13 @@ class VendAPI
     private function apiGetOutlets($path): array
     {
         $result = $this->apiRequest('/api/outlets' . $path);
+
         if (!isset($result->outlets) || !is_array($result->outlets)) {
             throw new Exception("Error: Unexpected result for request");
         }
+
         $outlets = array();
+
         foreach ($result->outlets as $outlet) {
             $outlets[] = new VendOutlet($outlet, $this);
         }
@@ -347,10 +361,13 @@ class VendAPI
     private function apiGetProducts($path): array
     {
         $result = $this->apiRequest('/api/products' . $path);
+
         if (!isset($result->products) || !is_array($result->products)) {
             throw new Exception("Error: Unexpected result for request");
         }
+
         $products = array();
+
         foreach ($result->products as $product) {
             $products[] = new VendProduct($product, $this);
         }
@@ -365,10 +382,13 @@ class VendAPI
     private function apiGetCustomers($path): array
     {
         $result = $this->apiRequest('/api/customers' . $path);
+
         if (!isset($result->customers) || !is_array($result->customers)) {
             throw new Exception("Error: Unexpected result for request");
         }
+
         $customers = array();
+
         foreach ($result->customers as $cust) {
             $customers[] = new VendCustomer($cust, $this);
         }
@@ -383,10 +403,13 @@ class VendAPI
     private function apiGetSales($path): array
     {
         $result = $this->apiRequest('/api/register_sales' . $path);
+
         if (!isset($result->register_sales) || !is_array($result->register_sales)) {
             throw new Exception("Error: Unexpected result for request");
         }
+
         $sales = array();
+
         foreach ($result->register_sales as $s) {
             $sales[] = new VendSale($s, $this);
         }
@@ -402,10 +425,13 @@ class VendAPI
     private function apiGetRegisters($path): array
     {
         $result = $this->apiRequest('/api/registers' . $path);
+
         if (!isset($result->registers) || !is_array($result->registers)) {
             throw new Exception("Error: Unexpected result for request");
         }
+
         $sales = array();
+
         foreach ($result->registers as $r) {
             $sales[] = new VendRegister($r, $this);
         }
@@ -421,10 +447,13 @@ class VendAPI
     private function apiGetWebhooks($path): array
     {
         $result = $this->apiRequest('/api/webhooks' . $path);
+
         if (!is_array($result)) {
             throw new Exception("Error: Unexpected result for request");
         }
+
         $webhooks = array();
+
         foreach ($result as $r) {
             $webhooks[] = new VendWebhook($r, $this);
         }
@@ -531,9 +560,10 @@ class VendAPI
      *
      * @return object variable result based on request
      */
-    private function apiRequest(string $path, array $data = null, bool $depage = null, $type = null): object
+    private function apiRequest(string $path, ?array $data = null, ?bool $depage = null, $type = null): object
     {
         $depage = $depage ?? $this->automatic_depage;
+
         if ($type == 'delete') {
             $rawresult = $this->requestr->delete($path);
         } elseif ($data !== null) {
@@ -545,6 +575,7 @@ class VendAPI
         }
 
         $result = json_decode($rawresult);
+
         if ($result === null) {
             throw new Exception("Error: Recieved null result from API");
         }
@@ -554,6 +585,7 @@ class VendAPI
             if ($this->requestr->http_code == 429) {
                 // Too Many Requests
                 $retry_after = strtotime($result->{'retry-after'});
+
                 if ($retry_after < time()) {
                     if ($this->allow_time_slip) {
                         // The date on the current machine must be out of sync ...
@@ -563,6 +595,7 @@ class VendAPI
                         $exMessage = "Rate limit hit on API yet retry-after time given is in the past. ";
                         $exMessage .= "Please check time of local system. ";
                         $exMessage .= "Set \$allow-time-slip to true to work around this problem";
+
                         throw new Exception($exMessage);
                     }
                 }
@@ -575,6 +608,7 @@ class VendAPI
 
                 while (time() < $retry_after) {
                     sleep(1);
+
                     if ($this->debug) {
                         echo ".";
                     }
@@ -623,6 +657,7 @@ class VendAPI
     private function mergeObjects(object $obj1, object $obj2): object
     {
         $obj3 = $obj1;
+
         foreach ($obj2 as $k => $v) {
             if (is_array($v) && isset($obj3->$k) && is_array($obj3->$k)) {
                 $obj3->$k = array_merge($obj3->$k, $v);
@@ -630,6 +665,7 @@ class VendAPI
                 $obj3->$k = $v;
             }
         }
+
         return $obj3;
     }
 }

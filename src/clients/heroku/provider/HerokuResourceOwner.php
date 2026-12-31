@@ -1,4 +1,5 @@
-<?php namespace verbb\auth\clients\heroku\provider;
+<?php
+namespace verbb\auth\clients\heroku\provider;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
 use League\OAuth2\Client\Tool\ArrayAccessorTrait;
@@ -62,7 +63,7 @@ class HerokuResourceOwner implements ResourceOwnerInterface
      *
      * @return mixed
      */
-    protected function getResponseData(string $path, string $default = null): mixed
+    protected function getResponseData(string $path, ?string $default = null): mixed
     {
         return $this->getValueByKey($this->response, $path, $default);
     }

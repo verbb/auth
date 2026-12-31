@@ -127,7 +127,7 @@ trait ProviderTrait
         }
     }
 
-    public function getApiRequest(string $method = 'GET', string $uri = '', ?Token $token, array $options = [], bool $forceRefresh = true): mixed
+    public function getApiRequest(string $method, string $uri, ?Token $token, array $options = [], bool $forceRefresh = true): mixed
     {
         $originalOptions = $options;
 

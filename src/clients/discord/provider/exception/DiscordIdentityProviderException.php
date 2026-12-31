@@ -10,7 +10,6 @@
  * @link https://packagist.org/packages/wohali/oauth2-discord-new Packagist
  * @link https://github.com/wohali/oauth2-discord-new GitHub
  */
-
 namespace verbb\auth\clients\discord\provider\exception;
 
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
@@ -42,7 +41,7 @@ class DiscordIdentityProviderException extends IdentityProviderException
      *
      * @return IdentityProviderException
      */
-    protected static function fromResponse(ResponseInterface $response, string $message = null): IdentityProviderException
+    protected static function fromResponse(ResponseInterface $response, ?string $message = null): IdentityProviderException
     {
         return new static($message, $response->getStatusCode(), (string) $response->getBody());
     }

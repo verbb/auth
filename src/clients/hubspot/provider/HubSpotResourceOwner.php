@@ -52,7 +52,7 @@ class HubSpotResourceOwner implements ResourceOwnerInterface
      *
      * @return mixed
      */
-    protected function getResponseData(string $path, string $default = null): mixed
+    protected function getResponseData(string $path, ?string $default = null): mixed
     {
         $array = $this->response;
 

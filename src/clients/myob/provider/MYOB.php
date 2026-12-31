@@ -6,8 +6,10 @@ use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
 use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\ResponseInterface;
+use AllowDynamicProperties;
 use InvalidArgumentException;
 
+#[AllowDynamicProperties]
 class MYOB extends AbstractProvider
 {
     use BearerAuthorizationTrait;
